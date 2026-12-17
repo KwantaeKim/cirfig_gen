@@ -13,7 +13,8 @@ Layout JSON (all numbers in pt, in any frame; the SVG gets a 3 pt margin automat
 }
 "type" is a name from palette/palette.csv. "flip" mirrors the symbol horizontally.
 A label's "x" is its left edge (align "left") or right edge (align "right"), and "y" is the
-line it is vertically centred on.
+line it is vertically centred on. A run is "main" (italic letters), "sub" (an upright subscript)
+or "bar" (main letters under a line, for a complement such as the inverse of EN, rules.md 32).
 The optional "edge_ends": [[x, y], ...] lists the wire ends that land on a straight edge drawn
 outside the figure, such as a gate rectangle on the slide. They get a butt cap (rules.md 9).
 The optional "blocks": [{"id": "CNT", "left": 430.0, "top": 63.7, "width": 86.4, "height": 44.0,
@@ -57,6 +58,7 @@ WIRE_W = 3.0
 DOT_D = 7.09
 GENTLE = 45.0                                   # deg: a polyline that turns less than this per vertex is a curve
 MAIN_SIZE, SUB_SIZE, SUB_DROP = 20.0, 20.0 * 2 / 3, 1.5
+BAR_W, BAR_GAP = 2.17, 2.17                     # the line over a "bar" run and its distance from the capitals (rules.md 32)
 CLEAR = 3.0                                     # pt between a label box and everything else
 f = lambda v: '%.3f' % v
 
@@ -323,21 +325,30 @@ def supply_pin(sym, table):
     return (w - x if sym.get('flip', False) else x), y
 
 
+def lean_of(G):
+    """How far the italic face leans to the right per unit of height, read from the left edge of its I."""
+    pts = [(c[i], c[i + 1]) for c in G['italic']['glyphs']['I']['path'] if c[0] != 'Z' for i in range(1, len(c), 2)]
+    lo, hi = min(y for x, y in pts), max(y for x, y in pts)
+    return (min(x for x, y in pts if y == hi) - min(x for x, y in pts if y == lo)) / (hi - lo)
+
+
 def label_glyphs(lab, G):
     """The glyph outlines of one label, and its box (x0, x1, y0, y1): the advance widths across,
     as the layout scripts measure them, and the glyph outlines from top to bottom."""
-    # main letters: bold italic font; subscripts: the matching upright bold font
-    face = lambda kind: (G['italic'], G['upm_italic']) if kind == 'main' else (G['upright'], G['upm_upright'])
-    runs = [(ch, kind) for text, kind in lab['runs'] for ch in text]
+    # main letters: bold italic font; subscripts: the matching upright bold font; a "bar" run is a main run under a line
+    face = lambda kind: (G['italic'], G['upm_italic']) if kind in ('main', 'bar') else (G['upright'], G['upm_upright'])
+    runs = [(ch, kind, n) for n, (text, kind) in enumerate(lab['runs']) for ch in text]
     main = float(lab.get('size', MAIN_SIZE))                  # optional per-label size; 20 pt (rules.md 17) by default
     k = main / MAIN_SIZE                                      # subscript size and drop scale with it
-    size = lambda kind: main if kind == 'main' else SUB_SIZE * k
-    width = sum(face(kk)[0]['glyphs'][ch]['adv'] * size(kk) / face(kk)[1] for ch, kk in runs)
+    size = lambda kind: main if kind in ('main', 'bar') else SUB_SIZE * k
+    width = sum(face(kk)[0]['glyphs'][ch]['adv'] * size(kk) / face(kk)[1] for ch, kk, n in runs)
     x = lab['x'] if lab.get('align', 'left') == 'left' else lab['x'] - width
     left = x
-    base = lab['y'] + G['italic']['cap_height'] * main / G['upm_italic'] / 2   # centre the capitals on y
-    glyphs = []
-    for ch, kind in runs:
+    cap = G['italic']['cap_height'] * main / G['upm_italic']
+    base = lab['y'] + cap / 2                                 # centre the capitals on y
+    lean = lean_of(G) if any(kind == 'bar' for ch, kind, n in runs) else 0.0
+    glyphs, under = [], {}                                    # under: per "bar" run, the x of its letters with the lean taken out
+    for ch, kind, n in runs:
         fc, upm = face(kind)
         g, s = fc['glyphs'][ch], size(kind) / upm
         b = base + (SUB_DROP * k if kind == 'sub' else 0)
@@ -349,7 +360,15 @@ def label_glyphs(lab, G):
             segs.append((c[0], pts))
         if segs:
             glyphs.append(segs)
+        if kind == 'bar':
+            under.setdefault(n, []).extend(px + (py - base) * lean for c, pts in segs for px, py in pts)
         x += g['adv'] * s
+    lo, hi = cap + BAR_GAP * k, cap + (BAR_GAP + BAR_W) * k   # the line over a "bar" run leans with its letters (rules.md 32)
+    for xs in under.values():
+        if xs:
+            glyphs.append([('M', [(min(xs) + lean * lo, base - lo)]),
+                           ('L', [(max(xs) + lean * lo, base - lo), (max(xs) + lean * hi, base - hi), (min(xs) + lean * hi, base - hi)]),
+                           ('Z', [])])
     ys = [p[1] for segs in glyphs for c, pts in segs for p in pts] or [lab['y']]
     return glyphs, (left, left + width, min(ys), max(ys))
 

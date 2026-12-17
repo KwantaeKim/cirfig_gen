@@ -120,3 +120,10 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
     between the label and the wire. It sits above a horizontal wire or to the right of a
     vertical wire. When a symbol, a wire or another label occupies that side, it sits on the
     opposite side.
+
+## Complements
+
+32. The complement of a signal is written with a bar over its main letters, such as EN with a
+    bar for the inverse of EN. The bar is a black 2.17 pt line, 2.17 pt above the capitals. It
+    is as long as the letters under it and leans with them. In the layout JSON these letters
+    are a `"bar"` run.

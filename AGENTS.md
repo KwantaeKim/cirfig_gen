@@ -232,7 +232,8 @@ below is one method that worked well. Use it when it suits the slide, not as a r
   anywhere on a side. Such an end is found automatically and must not be listed.
 - A label's `x` is its left edge (`"align": "left"`) or right edge (`"align": "right"`), and
   `y` is the line it is vertically centred on. `"main"` runs are italic, `"sub"` runs are
-  upright subscripts. Use "−" (U+2212) for minus.
+  upright subscripts, and `"bar"` runs are main letters under a bar, for a complement such as
+  the inverse of EN (rule 32). Use "−" (U+2212) for minus.
 - The frame is arbitrary. The renderer adds the 3 pt margin.
 - Generated figures go in `output/`.
 

@@ -130,8 +130,9 @@ the font size to 10 × W/4 pt so that the slide shows the same sizes.
 
 The renderer checks that wire ends land on pins or wires, that every GND and VDD lead
 arrives from the side the upright symbol expects, that the label inside every ADC or DAC
-body names that symbol, and that the name of every block keeps 3 pt from its outline. In a
-turned figure it also checks the label clearance. Everything else is on you.
+body names that symbol, that the name of every block keeps 3 pt from its outline, that every
+label keeps 3 pt from wires, symbols, dots and other labels, and that every dot sits where
+three or more branches meet. It also lists the wires that cross. Everything else is on you.
 
 - One circuit is one picture. It goes into a deck at 100 %, never scaled and never rotated in
   PowerPoint. A figure that must lie in another orientation gets it from `"rotate"` in its
@@ -145,13 +146,18 @@ turned figure it also checks the label clearance. Everything else is on you.
   recommended default, then proceed. Do not ask about things the rules already decide.
 - Every SVG in `output/` comes out of `tools/render.py`. Never hand-write an SVG, never edit
   one, and never patch a coordinate in it. Fix the JSON and render again.
-- Dots: one exactly where three or more wires or pins meet, and nowhere else. Count them in
-  the preview and make sure none sits on a crossing or a bend.
-- Labels: in an unturned figure the renderer does not check overlaps. Compute each label's
-  width the way `render.py` does (the glyphs' `adv` × size / upm from `tools/glyphs.json`),
-  have the script print the label boxes, and keep 3 pt between each box and every wire,
-  symbol and other label. In a turned figure the script cannot see the final boxes, so the
-  renderer measures them on the turned geometry and lists every label closer than 3 pt.
+- Dots: one exactly where three or more wires or pins meet, and nowhere else. The renderer
+  reports a junction without a dot, a dot that joins fewer than three branches and a dot on a
+  crossing. Wires that join at a point must end on it, because two wires that run through
+  each other are a crossing. The renderer cannot judge a wire that ends on the middle of a
+  symbol's lead, so check those in the preview.
+- Crossings: the renderer lists every pair of wires that cross, except the X of a
+  cross-coupled pair. Reroute them where the circuit allows (rule 13).
+- Labels: the renderer measures every label box and lists each one that is closer than 3 pt
+  to a wire, symbol, dot or other label. Compute each label's width in the layout script the
+  way `render.py` does (the glyphs' `adv` × size / upm from `tools/glyphs.json`), and keep
+  3 pt between each box and everything else. In a turned figure the boxes are measured on
+  the turned geometry.
 - Supplies and tails follow rules 8 and 14 exactly: VDD directly on the pin, GND on a 13.5 pt
   wire, and one horizontal tail wire that ends on both source pins.
 - Placement follows rules 25 to 28: a Norton resistor straight under its current source, a

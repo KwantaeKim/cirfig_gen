@@ -39,10 +39,12 @@ All checks run on the turned geometry. Every figure is checked for its supply le
 arrives from the side the upright symbol expects (GND from above, VDD from below). Every ADC
 and DAC is checked for its name: a label inside the body must read ADC in an ADC and DAC in a
 DAC (rules.md 29). Which wire is analog cannot be checked, so the direction is read by eye. Every
-block is checked for its name: it keeps 3 pt from the outline (rules.md 30). A turned
-figure also gets its label boxes checked: each keeps 3 pt from every wire, symbol, dot and other
-label (rules.md 24). The box spans the advance widths across and the glyph outlines from top to
-bottom. An unturned figure has its labels checked by its layout script, as before.
+block is checked for its name: it keeps 3 pt from the outline (rules.md 30). Every figure
+gets its label boxes checked: each keeps 3 pt from every wire, symbol, dot and other label
+(rules.md 24). The box spans the advance widths across and the glyph outlines from top to
+bottom. Every figure gets its dots checked: a dot sits exactly where three or more branches
+meet, and never where two wires run through each other (rules.md 15 and 13). Wires that join
+at a point end on it. Wires that cross are listed, except the two diagonals of a cross-coupling X.
 """
 import csv
 import json
@@ -482,6 +484,42 @@ def crosses(a, b):
     return side(p1, p2, q1) * side(p1, p2, q2) < 0 and side(q1, q2, p1) * side(q1, q2, p2) < 0
 
 
+def meet(a, b):
+    """The point where the lines of the wires a and b intersect."""
+    (x1, y1, x2, y2), (x3, y3, x4, y4) = a, b
+    t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / ((x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4))
+    return x1 + t * (x2 - x1), y1 + t * (y2 - y1)
+
+
+def dot_problems(wires, dots, fig, crossings):
+    """A dot sits exactly where three or more branches meet (rules.md 15) and never on a crossing
+    (rules.md 13). A branch is a direction in which a wire leaves the point, or the lead of a pin
+    there. A dot where a wire ends inside a symbol's own line is left to the eye, because that
+    line can be a lead or the side of a body."""
+    near = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1]) < 0.01
+    out, seen = [], []
+    for p in [tuple(d) for d in dots] + [tuple(w[k:k + 2]) for w in wires for k in (0, 2)]:
+        if any(near(p, q) for q in seen):
+            continue
+        seen.append(p)
+        ways = set()
+        for w in wires:
+            if on_segment(p, w[:2], w[2:]):
+                for q in (w[:2], w[2:]):
+                    d = math.hypot(q[0] - p[0], q[1] - p[1])
+                    if d > 0.01:
+                        ways.add((round((q[0] - p[0]) / d, 3) + 0.0, round((q[1] - p[1]) / d, 3) + 0.0))
+        n = len(ways) + (1 if any(near(p, q) for q in fig.pins) else 0)
+        has, at = any(near(p, d) for d in dots), tuple(round(v, 3) for v in p)
+        if has and any(near(p, c) for c in crossings):
+            out.append('dot at %s sits on a wire crossing (rules.md 13). Wires that join there must end on the dot' % (at,))
+        elif has and n < 3 and not any(on_segment(p, a, b) and not near(p, a) and not near(p, b) for a, b in fig.edges):
+            out.append('dot at %s joins %d branch%s, but rules.md 15 needs three or more' % (at, n, '' if n == 1 else 'es'))
+        elif not has and n >= 3:
+            out.append('%d branches meet at %s without a dot (rules.md 15)' % (n, at))
+    return out
+
+
 def end_cap(p, i, wires, fig, edge_ends):
     """Cap of the end p of wire i (rules.md 9). Butt where the wire arrives across a straight
     symbol side and stops inside it: a box side, plate or bar, or a pin on one such as the GND pin.
@@ -622,9 +660,12 @@ def main():
                                 % (kind, sym.get('id', ''), (round(min(ax, bx), 3), round(min(ay, by), 3)),
                                    'the label inside its body reads "%s"' % '" and "'.join(inside) if inside
                                    else 'its body holds no label', kind))
-    # a layout script measures its labels in the unturned frame, so a turned figure has them checked here
-    clear = label_clearance(boxes, wires, caps, fig, dots) if rot else []
+    # labels (rules.md 24), crossings (rules.md 13) and dots (rules.md 15) are checked in every figure
+    clear = label_clearance(boxes, wires, caps, fig, dots)
     tight = ['label "%s" is %.2f pt from %s' % (n, d, what) for n, d, what in clear if d < CLEAR - 0.01]
+    crossed = [(a, b, meet(a, b)) for i, a in enumerate(wires) for b in wires[i + 1:] if crosses(a, b)]
+    problems += dot_problems(wires, dots, fig, [c[2] for c in crossed])
+    crossed = [c for c in crossed if not (c[0] in diagonals and c[1] in diagonals)]   # a cross-coupling X crosses by rule 10
 
     xs, ys = [p[0] for p in fig.pts], [p[1] for p in fig.pts]
     x0, y0 = min(xs) - MARGIN, min(ys) - MARGIN
@@ -653,6 +694,8 @@ def main():
         n, d, what = min(clear, key=lambda c: c[1])
         print('Labels: ' + ('every label at least %g pt from wires, symbols, dots and labels (closest: "%s", %.2f pt from %s)'
                             % (CLEAR, n, d, what) if not tight else '\n  ' + '\n  '.join(tight)))
+    print('Crossings: ' + ('none' if not crossed else 'avoid them where the circuit allows (rules.md 13)\n  ' + '\n  '.join(
+        'wires %s and %s cross at %s' % (a, b, tuple(round(v, 3) for v in p)) for a, b, p in crossed)))
 
 
 if __name__ == '__main__':

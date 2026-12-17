@@ -191,16 +191,20 @@ the renderer, built by `docs/palette.py`.
    Size: 435.97 x 322.89 pt (insert at 100%, never resize)
    23 wires, 20 symbols, 8 dots, 13 labels
    Checks: all wire ends on pins or wires
+   Labels: every label at least 3 pt from wires, symbols, dots and labels (closest: "VIN−", 3.00 pt from a symbol)
+   Crossings: none
    ```
 
    It lists every wire end that misses a pin or wire, every diagonal that is not half of a
    cross-coupling X, every GND or VDD whose lead arrives from the wrong side, every ADC
    or DAC whose body holds no label with the symbol's name, and every block whose name comes
-   closer than 3 pt to its outline. In a turned
-   figure it also lists every label closer than 3 pt to a wire, symbol, dot or other label.
+   closer than 3 pt to its outline. It also lists every label closer than 3 pt to a wire,
+   symbol, dot or other label, every junction of three or more branches without a dot, every
+   dot that joins fewer than three branches or sits on a crossing, and every pair of wires
+   that cross.
 4. **Preview and read back.** The agent renders a PNG, crops into any dense area, and reads the
    picture back against the netlist device by device. It counts the dots, looks for crossings,
-   and checks the label boxes its script printed. Every SVG comes out of the renderer. Nothing
+   and reads what the renderer reported on labels, dots and crossings. Every SVG comes out of the renderer. Nothing
    is hand-written or patched.
 5. **Report.** The SVG path, its exact size in pt, the topology, every wire crossing and every
    place where a rule could not be met. A figure wider than about 900 pt or taller than about

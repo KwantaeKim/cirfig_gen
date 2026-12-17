@@ -165,6 +165,10 @@ turned figure it also checks the label clearance. Everything else is on you.
 - Internal nodes follow rule 31: the name of a node without a terminal sits 3 pt above its
   horizontal wire or 3 pt to the right of its vertical wire, and on the opposite side only
   when that side is occupied.
+- Switches follow rule 33: each carries the name of the signal that closes it, which is EN,
+  EN with a bar, or φ1, φ2, φ3 for clock phases, and never a device name such as S1. The
+  label is centred on the switch, 3 pt above a horizontal one or 3 pt to the right of a
+  vertical one.
 - Match `references/`. Before a new layout, open the closest figure there and reuse its
   spacings: device pitch, wire length between stacked devices, label gaps. Figures that go
   into one deck share the same spacings.

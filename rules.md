@@ -132,7 +132,7 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
 
 33. A switch carries the name of the signal that closes it. The name is EN, or EN with a bar
     (rule 32) for a switch that closes while EN is low. The exception is a switch closed by a
-    clock phase, which is named φ1, φ2 or φ3. A switch is never named as a device, such as S1
+    clock phase, which is named P1, P2 or P3. A switch is never named as a device, such as S1
     or SREF. The label is centred on the switch, with a 3 pt gap between the label and the
     switch. It sits above a horizontal switch or to the right of a vertical switch, and on
     the opposite side when that side is occupied.

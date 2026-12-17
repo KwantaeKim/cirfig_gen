@@ -166,7 +166,7 @@ turned figure it also checks the label clearance. Everything else is on you.
   horizontal wire or 3 pt to the right of its vertical wire, and on the opposite side only
   when that side is occupied.
 - Switches follow rule 33: each carries the name of the signal that closes it, which is EN,
-  EN with a bar, or φ1, φ2, φ3 for clock phases, and never a device name such as S1. The
+  EN with a bar, or P1, P2, P3 for clock phases, and never a device name such as S1. The
   label is centred on the switch, 3 pt above a horizontal one or 3 pt to the right of a
   vertical one.
 - Match `references/`. Before a new layout, open the closest figure there and reuse its

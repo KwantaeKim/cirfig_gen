@@ -128,8 +128,9 @@ the font size to 10 × W/4 pt so that the slide shows the same sizes.
 
 ## Quality control
 
-The renderer checks that wire ends land on pins or wires and that every GND and VDD lead
-arrives from the side the upright symbol expects. In a turned figure it also checks the label
+The renderer checks that wire ends land on pins or wires, that every GND and VDD lead
+arrives from the side the upright symbol expects, and that the label inside every ADC or DAC
+body names that symbol. In a turned figure it also checks the label
 clearance. Everything else is on you.
 
 - One circuit is one picture. It goes into a deck at 100 %, never scaled and never rotated in
@@ -157,6 +158,10 @@ clearance. Everything else is on you.
   device between the output row and GND centred with 13.5 pt wires above and below, figures
   shown together on one output row, one GND level and one shared vertical `"frame"`, and a
   Current Arrow beside the device body when the lead is too short for it.
+- Converters follow rule 29: the tip of an ADC or DAC touches the analog wire, and the flat
+  side touches the digital wire. The renderer checks only that the label inside the body
+  names the symbol. It cannot see which wire is analog, so read the direction of every
+  converter back against the netlist in the preview.
 - Match `references/`. Before a new layout, open the closest figure there and reuse its
   spacings: device pitch, wire length between stacked devices, label gaps. Figures that go
   into one deck share the same spacings.

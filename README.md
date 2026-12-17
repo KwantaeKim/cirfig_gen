@@ -194,7 +194,8 @@ the renderer, built by `docs/palette.py`.
    ```
 
    It lists every wire end that misses a pin or wire, every diagonal that is not half of a
-   cross-coupling X, and every GND or VDD whose lead arrives from the wrong side. In a turned
+   cross-coupling X, every GND or VDD whose lead arrives from the wrong side, and every ADC
+   or DAC whose body holds no label with the symbol's name. In a turned
    figure it also lists every label closer than 3 pt to a wire, symbol, dot or other label.
 4. **Preview and read back.** The agent renders a PNG, crops into any dense area, and reads the
    picture back against the netlist device by device. It counts the dots, looks for crossings,

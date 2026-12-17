@@ -31,7 +31,9 @@ The JSON keeps its unturned coordinates, and the SVG is the turned figure, inser
   its anchor and a "right" label stands above it, after 270 the other way round. A label above or
   below its anchor is centred on it across, and its glyph outline ends on it.
 All checks run on the turned geometry. Every figure is checked for its supply leads: each one
-arrives from the side the upright symbol expects (GND from above, VDD from below). A turned
+arrives from the side the upright symbol expects (GND from above, VDD from below). Every ADC
+and DAC is checked for its name: a label inside the body must read ADC in an ADC and DAC in a
+DAC (rules.md 29). Which wire is analog cannot be checked, so the direction is read by eye. A turned
 figure also gets its label boxes checked: each keeps 3 pt from every wire, symbol, dot and other
 label (rules.md 24). The box spans the advance widths across and the glyph outlines from top to
 bottom. An unturned figure has its labels checked by its layout script, as before.
@@ -63,6 +65,7 @@ SOURCE_FOR = {(0, -1): ('Voltage Source', False), (0, 1): ('Voltage Source Inv',
               (-1, 0): ('Voltage Source H', False), (1, 0): ('Voltage Source H', True)}
 TEXT_SYMBOLS = {'Amp', 'Gm', 'Comp', 'FD OpAm', 'Sum', 'DFF', 'DFF QB', 'Clock', 'Pure-Sine', 'Pseudo-Sine',
                 'Noise', 'ECG', 'APW', 'Non-Overlap'}
+CONVERTERS = ('ADC', 'DAC')                     # bodies that carry their name as a label inside (rules.md 29)
 
 
 def palette_table():
@@ -554,6 +557,20 @@ def main():
             if abs(v[0]) > 0.01 or v[1] * want[1] <= 0:
                 problems.append('%s: its lead arrives from %s, but the upright symbol needs it from %s'
                                 % (name, side_name(v), side_name(want)))
+    # the pins of an ADC and a DAC are named by the symbol (analog on the tip, AGENTS.md, Common pins), so
+    # the label inside the body must name the same symbol. Which wire is analog cannot be seen from here.
+    for sym in spec['symbols']:
+        kind = sym['type']
+        if kind in CONVERTERS:
+            w, h = table[kind][1:]
+            (ax, ay), (bx, by) = T(sym['left'], sym['top']), T(sym['left'] + w, sym['top'] + h)
+            inside = [text for text, (x0, x1, top, bottom) in boxes
+                      if min(ax, bx) < (x0 + x1) / 2 < max(ax, bx) and min(ay, by) < (top + bottom) / 2 < max(ay, by)]
+            if not any(kind in text for text in inside):
+                problems.append('%s %s at %s: %s, but rules.md 29 needs "%s" there'
+                                % (kind, sym.get('id', ''), (round(min(ax, bx), 3), round(min(ay, by), 3)),
+                                   'the label inside its body reads "%s"' % '" and "'.join(inside) if inside
+                                   else 'its body holds no label', kind))
     # a layout script measures its labels in the unturned frame, so a turned figure has them checked here
     clear = label_clearance(boxes, wires, caps, fig, dots) if rot else []
     tight = ['label "%s" is %.2f pt from %s' % (n, d, what) for n, d, what in clear if d < CLEAR - 0.01]

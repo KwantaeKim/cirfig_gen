@@ -77,9 +77,11 @@ def main():
                          capture_output=True, text=True, cwd=ROOT)
     print(out.stdout.strip())
     # VDD and GND stand alone on the sheet, so the renderer reports that nothing reaches their
-    # pins. That report is expected here. Any other report is a problem.
+    # pins. ADC and DAC stand without their names inside, because the sheet names every symbol
+    # below it. Those reports are expected here. Any other report is a problem.
     reports = out.stdout.split('Checks:', 1)[-1].strip().splitlines()
-    unexpected = [r for r in reports if r.strip() and 'no wire or lead reaches its pin' not in r and 'all wire ends' not in r]
+    unexpected = [r for r in reports if r.strip() and 'no wire or lead reaches its pin' not in r and 'all wire ends' not in r
+                  and 'its body holds no label' not in r]
     if out.returncode or unexpected:
         sys.exit(out.stderr.strip() or 'The renderer reported a problem.')
 

@@ -19,6 +19,10 @@ When the user asks for a circuit, follow this workflow.
 4. Write the layout to `output/<name>.json` (format below). Compute the coordinates in a
    short Python script instead of typing them: place each symbol by the point its lead must
    reach, derive every pin from the offsets below, and let the wires follow from the pins.
+   `tools/layout.py` has the helpers for this. Its `Figure` places a symbol by one of its
+   named pins and returns all its pins, adds wires, dots, terminals, supplies, labels and
+   blocks, and `finish()` writes the JSON and renders it. The docstring at its top shows a
+   script.
    Keep the script as `output/build/<name>.py` and make later edits there, then rerun it.
 5. Render and check it, running from the repository root:
    `python3 tools/render.py "output/<name>.json"`

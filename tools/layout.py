@@ -1,0 +1,169 @@
+"""Helpers for a layout script (output/build/<name>.py), which writes output/<name>.json and renders it.
+
+Run the script from the repository root:
+
+    import sys
+    sys.path.insert(0, 'tools')
+    from layout import Figure
+
+    f = Figure('CS')
+    m = f.place('M1', 'NMOS', 'gate', (60.0, 150.0))            # the pin named "gate" lands on the point
+    f.wire((40.0, 150.0), m['gate'])
+    f.terminal('TI', (40.0, 150.0), (-1, 0), 'V_IN')            # ring on the wire end, label on its outer side
+    f.gnd('G1', m['source'])
+    f.beside('M_1', m['drain'][0], m['gate'][1])                # device label 3 pt from the lead
+    f.finish()
+
+A symbol is placed by the point that one of its named pins must reach (palette/pins.json). place()
+returns all its pins, so the wires follow from the pins and every wire end lands on one. The label
+helpers keep the 3 pt gaps of rules.md. finish() writes the layout JSON and runs tools/render.py,
+which draws the SVG and prints its checks.
+
+Label text: "_" starts a subscript, which runs to the next "|" or space. "~" starts letters under a
+bar, which run to the next "|" or "_". Examples: "V_OUT", "C_1|/N", "~EN".
+"""
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..'))
+sys.path.insert(0, HERE)
+import render as R                                  # noqa: E402
+
+GAP = 3.0                # pt between a label and what it names (rules.md 22, 23, 31, 33)
+HALF = 1.5               # pt, half the wire width (rules.md 9)
+STUB = 13.5              # pt, the wire to a GND (rules.md 8)
+RING_OUT = 4.742         # pt from the centre of a Voltage Node to its outer edge
+if not os.path.exists(os.path.join(HERE, 'glyphs.json')):
+    sys.exit('tools/glyphs.json is missing. Run: python3 tools/make_glyphs.py')
+G = json.load(open(os.path.join(HERE, 'glyphs.json')))
+
+
+def runs(text):
+    """The runs of a label, from its text."""
+    out, kind, cur = [], 'main', ''
+    for ch in text:
+        if ch in '_~' or (ch == '|' and kind != 'main') or (ch == ' ' and kind == 'sub'):
+            if cur:
+                out.append([cur, kind])
+            cur, kind = (' ' if ch == ' ' else ''), {'_': 'sub', '~': 'bar'}.get(ch, 'main')
+        else:
+            cur += ch
+    if cur:
+        out.append([cur, kind])
+    return out
+
+
+def box(text, size=None):
+    """The box (x0, x1, y0, y1) of a label as the renderer measures it, with its left edge at 0 and
+    its capitals centred on 0."""
+    lab = dict(runs=runs(text), x=0.0, y=0.0, align='left')
+    if size:
+        lab['size'] = size
+    return R.label_glyphs(lab, G)[1]
+
+
+class Figure:
+    def __init__(self, name, title=None, out=None, frame=None, rotate=0):
+        """name is the file name without its ending, and out is the folder, output/ by default."""
+        self.name, self.title, self.out = name, title or name, out or os.path.join(ROOT, 'output')
+        self.frame, self.rotate = frame, rotate
+        self.symbols, self.wires, self.dots, self.labels, self.blocks, self.edge_ends = [], [], [], [], [], []
+
+    # ---- symbols ---------------------------------------------------------------------------
+    def place(self, sid, kind, pin, at, flip=False, rot=0):
+        """Put the pin named `pin` of a symbol on the point `at`. Returns all its pins as points."""
+        sym = dict(id=sid, type=kind, left=0.0, top=0.0, flip=flip)
+        if rot:
+            sym['rot'] = rot
+        x, y = R.pins(sym)[pin]
+        sym['left'], sym['top'] = round(at[0] - x, 4), round(at[1] - y, 4)
+        self.symbols.append(sym)
+        return {k: (round(px, 4), round(py, 4)) for k, (px, py) in R.pins(sym).items()}
+
+    def terminal(self, sid, end, way, text=None, side=None):
+        """Voltage Node whose ring touches the wire end (rules.md 16). `way` is the direction in which
+        the wire runs into it: (1, 0) right, (-1, 0) left, (0, 1) down, (0, -1) up. `text` is its label,
+        3 pt beside the ring (rules.md 23): on the outer side of a lying wire, or on `side`, +1 for the
+        right and -1 for the left. Returns the centre of the ring."""
+        pin = {(1, 0): 'left', (-1, 0): 'right', (0, 1): 'top', (0, -1): 'bottom'}[tuple(way)]
+        c = self.place(sid, 'Voltage Node', pin, end)['centre']
+        if text:
+            side = side or way[0] or 1
+            self.label(text, c[0] + side * (RING_OUT + GAP), c[1], 'left' if side > 0 else 'right')
+        return c
+
+    def gnd(self, sid, pin):
+        """GND on a 13.5 pt wire below a pin (rules.md 8)."""
+        end = (pin[0], round(pin[1] + STUB, 4))
+        self.wire(pin, end)
+        self.place(sid, 'GND', 'pin', end)
+
+    def vdd(self, sid, pin):
+        """VDD directly on a pin (rules.md 8)."""
+        self.place(sid, 'VDD', 'pin', pin)
+
+    def block(self, bid, text, left, top, width, height):
+        """Circuit function without a palette symbol (rules.md 30). left, top, width and height give
+        the centre line of its outline. The renderer draws the outline and centres the name in it."""
+        self.blocks.append(dict(id=bid, left=round(left, 4), top=round(top, 4), width=round(width, 4),
+                                height=round(height, 4), runs=runs(text)))
+
+    # ---- wires and dots --------------------------------------------------------------------
+    def wire(self, a, b, diagonal=False):
+        """One wire from a to b. Only the two wires of a cross-coupling X are diagonal (rules.md 10)."""
+        assert diagonal or a[0] == b[0] or a[1] == b[1], ('not horizontal or vertical', a, b)
+        if tuple(a) != tuple(b):
+            self.wires.append([round(a[0], 4), round(a[1], 4), round(b[0], 4), round(b[1], 4)])
+
+    def path(self, *pts):
+        """Wires through the points in turn, each one horizontal or vertical."""
+        for a, b in zip(pts, pts[1:]):
+            self.wire(a, b)
+
+    def dot(self, p):
+        """Junction dot where three or more branches meet (rules.md 15)."""
+        self.dots.append([round(p[0], 4), round(p[1], 4)])
+
+    # ---- labels ----------------------------------------------------------------------------
+    def label(self, text, x, y, align='left', size=None):
+        """Label with its left or right edge at x and its capitals centred on y."""
+        lab = dict(runs=runs(text), x=round(x, 4), y=round(y, 4), align=align)
+        if size:
+            lab['size'] = size
+        self.labels.append(lab)
+
+    def beside(self, text, x, y, side=1):
+        """Label 3 pt from a vertical wire or lead at x, centred on y: a device label (rules.md 22) or
+        the name of a node (rules.md 31). side is +1 for the right and -1 for the left."""
+        self.label(text, x + side * (HALF + GAP), y, 'left' if side > 0 else 'right')
+
+    def above(self, text, x, y):
+        """Name of a node 3 pt above a horizontal wire at y, with its left edge at x (rules.md 31)."""
+        self.label(text, x, y - HALF - GAP - box(text)[3])
+
+    def below(self, text, x, y):
+        """Label 3 pt below a horizontal wire at y, with its left edge at x."""
+        self.label(text, x, y + HALF + GAP - box(text)[2])
+
+    def centred(self, text, xc, y):
+        """Label centred across on xc, with its capitals centred on y."""
+        b = box(text)
+        self.label(text, xc - (b[1] - b[0]) / 2, y)
+
+    # ---- output ----------------------------------------------------------------------------
+    def finish(self):
+        """Write <name>.json into the output folder, render <name>.svg beside it and print the
+        renderer's report."""
+        spec = dict(name=self.title, symbols=self.symbols, wires=self.wires, dots=self.dots, labels=self.labels)
+        for key in ('blocks', 'edge_ends', 'frame', 'rotate'):
+            if getattr(self, key):
+                spec[key] = getattr(self, key)
+        os.makedirs(self.out, exist_ok=True)
+        path = os.path.join(self.out, self.name + '.json')
+        with open(path, 'w', encoding='utf8') as fh:
+            json.dump(spec, fh, indent=1, ensure_ascii=False)
+        done = subprocess.run([sys.executable, os.path.join(HERE, 'render.py'), path], cwd=ROOT, capture_output=True, text=True)
+        print(done.stdout.strip() or done.stderr.strip())

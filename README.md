@@ -168,8 +168,8 @@ the renderer, built by `docs/palette.py`.
 
 1. **Netlist first.** The agent writes the netlist in its reply: every device with its gate,
    drain and source nets, every terminal, and the input polarity. The wires are built from it.
-2. **Layout as a script.** A short Python script in `output/build/<name>.py` places each
-   symbol by the point its lead must reach, derives every pin from the offsets in `AGENTS.md`,
+2. **Layout as a script.** A short Python script in `output/build/<name>.py` uses the helpers
+   in `tools/layout.py`. It places each symbol by the point one of its named pins must reach,
    lets the wires follow from the pins, and writes `output/<name>.json`:
 
    ```json
@@ -379,6 +379,7 @@ makes, and they are just as useful for a slide you build by hand.
 | `references/plots/` | The reference plots, one folder per plot with its script, its data and a PNG |
 | `docs/` | The palette sheet shown in this README. `palette.py` lays out every symbol, renders the sheet through `tools/render.py` and rasterizes it on white |
 | `tools/render.py` | Turns a layout JSON into one SVG and checks it. Standard library only |
+| `tools/layout.py` | Helpers for a layout script: place a symbol by a named pin, add wires, terminals, supplies and labels, write the JSON and render it |
 | `tools/make_glyphs.py` | Builds the label letter outlines from a font on your computer |
 | `output/` | Generated figures: SVG, PNG preview and the editable JSON layout, with the layout and plot scripts in `output/build/` |
 

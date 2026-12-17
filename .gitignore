@@ -2,6 +2,7 @@
 tools/glyphs.json
 
 .DS_Store
+__pycache__/
 
 # Local renders
 output/

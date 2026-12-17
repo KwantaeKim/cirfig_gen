@@ -222,6 +222,13 @@ below is one method that worked well. Use it when it suits the slide, not as a r
 ```
 
 - `type` is a `name` from `palette/palette.csv`. `flip` mirrors the symbol horizontally.
+- Optional `"rot": 90` on a symbol turns that one symbol a quarter turn clockwise about the
+  centre of its unturned frame. `left` and `top` still give the unturned frame, and `flip` is
+  applied first. The left pin becomes the top pin and the right pin becomes the bottom pin.
+  90 is the only value. Use it to stand a Resistor, Capacitor or Switch in a vertical wire,
+  as `references/Thevenin_Norton/norton.json` does with its resistor. In a schematic, never
+  turn a transistor (rule 6) or a symbol with signs or letters inside. A Current Arrow H
+  with `"flip": true` and `"rot": 90` points up, which no palette symbol does.
 - `wires` are `[x1, y1, x2, y2]`, horizontal or vertical. The only diagonals are the two
   crossing wires of a cross-coupled pair (see `references/`).
 - Each wire end gets a butt or round cap from what it touches (`rules.md` rule 9). The

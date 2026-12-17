@@ -16,6 +16,10 @@ A label's "x" is its left edge (align "left") or right edge (align "right"), and
 line it is vertically centred on.
 The optional "edge_ends": [[x, y], ...] lists the wire ends that land on a straight edge drawn
 outside the figure, such as a gate rectangle on the slide. They get a butt cap (rules.md 9).
+The optional "blocks": [{"id": "CNT", "left": 430.0, "top": 63.7, "width": 86.4, "height": 44.0,
+"runs": [["Counter", "main"]]}] draws function blocks that have no palette symbol (rules.md 30).
+"left", "top", "width" and "height" give the centre line of the outline, and "runs" is the name,
+written as in a label. The name is centred in the block. A wire may end anywhere on a side.
 
 The optional "rotate": 0, 90, 180 or 270 turns the finished figure clockwise about the origin.
 The JSON keeps its unturned coordinates, and the SVG is the turned figure, inserted unturned.
@@ -33,7 +37,8 @@ The JSON keeps its unturned coordinates, and the SVG is the turned figure, inser
 All checks run on the turned geometry. Every figure is checked for its supply leads: each one
 arrives from the side the upright symbol expects (GND from above, VDD from below). Every ADC
 and DAC is checked for its name: a label inside the body must read ADC in an ADC and DAC in a
-DAC (rules.md 29). Which wire is analog cannot be checked, so the direction is read by eye. A turned
+DAC (rules.md 29). Which wire is analog cannot be checked, so the direction is read by eye. Every
+block is checked for its name: it keeps 3 pt from the outline (rules.md 30). A turned
 figure also gets its label boxes checked: each keeps 3 pt from every wire, symbol, dot and other
 label (rules.md 24). The box spans the advance widths across and the glyph outlines from top to
 bottom. An unturned figure has its labels checked by its layout script, as before.
@@ -356,6 +361,26 @@ def place_label(fig, lab, G):
     return box
 
 
+def place_block(fig, blk, G, turn=None):
+    """Draw one block (rules.md 30): a rectangle whose centre line is left, top, width, height, with
+    its name centred inside. With turn, the rectangle turns with the figure and the name stays
+    upright. Returns the name, its box and the rectangle (x0, x1, y0, y1)."""
+    P = turn or (lambda x, y: (x, y))
+    (ax, ay), (bx, by) = P(blk['left'], blk['top']), P(blk['left'] + blk['width'], blk['top'] + blk['height'])
+    (x0, x1), (y0, y1) = sorted((ax, bx)), sorted((ay, by))
+    c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    fig.path([('M', c[:1]), ('L', c[1:]), ('Z', [])],
+             'fill="none" stroke="#000000" stroke-width="%s" stroke-linejoin="round"' % f(WIRE_W), WIRE_W / 2)
+    sides = [(c[k], c[(k + 1) % 4]) for k in range(4)]
+    fig.edges += sides                                        # a wire may end anywhere on a side,
+    fig.sides += sides                                        # and it gets a butt cap there (rules.md 9)
+    fig.strokes += [(a, b, WIRE_W / 2, 'round') for a, b in sides]
+    lab = dict(runs=blk['runs'], x=0.0, y=(y0 + y1) / 2, align='left')
+    left, right = label_glyphs(lab, G)[1][:2]
+    lab['x'] = (x0 + x1) / 2 - (right - left) / 2
+    return ''.join(text for text, kind in blk['runs']), place_label(fig, lab, G), (x0, x1, y0, y1)
+
+
 def turn_label(lab, G, turn):
     """The label of the turned figure: upright text whose anchor turned with the figure. The side
     that faced the anchor keeps facing it. Text that would run down or up is centred across on the
@@ -518,10 +543,17 @@ def main():
             if kind in TEXT_SYMBOLS:
                 problems.append('%s (%s) has signs, letters or a time axis inside and cannot be turned' % (sym.get('id', '?'), kind))
             place_symbol(fig, sym, table, T)
+    boxes = []                                                # (text, box) of every block name and label
+    for blk in spec.get('blocks', []):                        # function blocks without a palette symbol (rules.md 30)
+        name, box, (bx0, bx1, by0, by1) = place_block(fig, blk, G, T if rot else None)
+        boxes.append((name, box))
+        room = min(box[0] - bx0, bx1 - box[1], box[2] - by0, by1 - box[3]) - WIRE_W / 2
+        if room < CLEAR - 0.01:
+            problems.append('block %s at %s: its name "%s" is %.2f pt from the outline, but rules.md 30 needs %g pt'
+                            % (blk.get('id', ''), (round(bx0, 3), round(by0, 3)), name, room, CLEAR))
     for x, y in dots:
         fig.els.append('<circle cx="%s" cy="%s" r="%s" fill="#000000"/>' % (f(x), f(y), f(DOT_D / 2)))
         fig.extent(x, y, DOT_D / 2)
-    boxes = []
     for lab in spec.get('labels', []):
         boxes.append((''.join(text for text, kind in lab['runs']), place_label(fig, turn_label(lab, G, T) if rot else lab, G)))
     above, fig.els = fig.els, []                              # the caps need the symbols, but wires are drawn first
@@ -592,7 +624,8 @@ def main():
         o.write('\n'.join(fig.els) + '\n</svg>\n')
     print('Wrote %s' % os.path.relpath(out))
     print('Size: %.2f x %.2f pt (insert at 100%%, never resize)' % (W, H))
-    print('%d wires, %d symbols, %d dots, %d labels' % (len(wires), len(spec['symbols']), len(spec['dots']), len(spec.get('labels', []))))
+    print('%d wires, %d symbols, %d dots, %d labels' % (len(wires), len(spec['symbols']), len(spec['dots']), len(spec.get('labels', [])))
+          + (', %d blocks' % len(spec['blocks']) if spec.get('blocks') else ''))
     landed = 'pins, wires or listed edge ends' if edge_ends else 'pins or wires'
     if rot:
         print('Turned %d degrees clockwise' % rot)

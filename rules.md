@@ -102,3 +102,13 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
     right, the ADC points left and the DAC points right, as the palette draws them. Flip the
     symbol when the signal runs right to left. The name ADC or DAC is a figure label inside
     the body, so it is never mirrored.
+
+## Blocks
+
+30. A circuit function that has no palette symbol, such as a counter or a timing logic, is
+    drawn as a block: a rectangle with its name inside. It is listed under `"blocks"` in the
+    layout JSON, and the renderer draws it. The outline is a 3.00 pt black line with no fill.
+    The name is a label (rules 17 to 21), centred in the rectangle and at least 3 pt from the
+    outline. A wire ends on a side of the outline, never on a corner. Never draw a block for
+    a device, gate or converter that the palette has, and never for a fact, a number or a
+    step of a process.

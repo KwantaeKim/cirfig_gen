@@ -41,7 +41,7 @@ you one file to drop into PowerPoint, Keynote or any other slide tool.
 
 | | What it holds | Where |
 |---|---|---|
-| **Schematics** | 61 symbols at fixed sizes, 29 drawing rules, a renderer that turns a JSON layout into one SVG and checks it, and five reference figures | `palette/`, `rules.md`, `tools/render.py`, `references/` |
+| **Schematics** | 61 symbols at fixed sizes, 30 drawing rules, a renderer that turns a JSON layout into one SVG and checks it, and five reference figures | `palette/`, `rules.md`, `tools/render.py`, `references/` |
 | **Plots** | Nine reference scripts in eight folders, all in one matplotlib style, which the agent copies for any new plot | `references/plots/` |
 | **Rules for the deck** | What a slide may show, how every picture goes onto it at a fixed size, and how the agent works with you | `AGENTS.md`, `CLAUDE.md` |
 
@@ -135,7 +135,7 @@ preview. The pictures above are shown at the same relative scale as on a slide.
 
 ### The drawing rules
 
-`rules.md` has the 29 rules in full. The numbers that shape every figure:
+`rules.md` has the 30 rules in full. The numbers that shape every figure:
 
 | Element | Rule |
 |---|---|
@@ -194,8 +194,9 @@ the renderer, built by `docs/palette.py`.
    ```
 
    It lists every wire end that misses a pin or wire, every diagonal that is not half of a
-   cross-coupling X, every GND or VDD whose lead arrives from the wrong side, and every ADC
-   or DAC whose body holds no label with the symbol's name. In a turned
+   cross-coupling X, every GND or VDD whose lead arrives from the wrong side, every ADC
+   or DAC whose body holds no label with the symbol's name, and every block whose name comes
+   closer than 3 pt to its outline. In a turned
    figure it also lists every label closer than 3 pt to a wire, symbol, dot or other label.
 4. **Preview and read back.** The agent renders a PNG, crops into any dense area, and reads the
    picture back against the netlist device by device. It counts the dots, looks for crossings,
@@ -368,7 +369,7 @@ makes, and they are just as useful for a slide you build by hand.
 |---|---|
 | `AGENTS.md` | The agent's instructions: the workflow, the plot standard, quality control, the layout JSON format and the pin offsets of the common symbols |
 | `CLAUDE.md` | Points to `AGENTS.md` and adds the writing rules, the file handling rules and the slide rules |
-| `rules.md` | The 29 drawing rules every figure must follow |
+| `rules.md` | The 30 drawing rules every figure must follow |
 | `palette/` | The 61 symbol SVGs and `palette.csv` with each symbol's size on the slide and its line widths |
 | `references/` | The reference figures, each as JSON, SVG and PNG |
 | `references/plots/` | The reference plots, one folder per plot with its script, its data and a PNG |

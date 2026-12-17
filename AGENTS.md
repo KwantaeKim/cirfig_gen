@@ -129,9 +129,9 @@ the font size to 10 × W/4 pt so that the slide shows the same sizes.
 ## Quality control
 
 The renderer checks that wire ends land on pins or wires, that every GND and VDD lead
-arrives from the side the upright symbol expects, and that the label inside every ADC or DAC
-body names that symbol. In a turned figure it also checks the label
-clearance. Everything else is on you.
+arrives from the side the upright symbol expects, that the label inside every ADC or DAC
+body names that symbol, and that the name of every block keeps 3 pt from its outline. In a
+turned figure it also checks the label clearance. Everything else is on you.
 
 - One circuit is one picture. It goes into a deck at 100 %, never scaled and never rotated in
   PowerPoint. A figure that must lie in another orientation gets it from `"rotate"` in its
@@ -221,6 +221,12 @@ below is one method that worked well. Use it when it suits the slide, not as a r
   renderer picks it.
 - Optional `"edge_ends": [[140.0, 118.0]]` lists only wire ends on a straight edge drawn outside
   the figure. Ends on the figure's own symbols are found automatically and must not be listed.
+- Optional `"blocks": [{"id": "CNT", "left": 430.0, "top": 63.7, "width": 86.4, "height": 44.0,
+  "runs": [["Counter", "main"]]}]` draws a circuit function that has no palette symbol as a
+  rectangle with its name inside (rule 30). `left`, `top`, `width` and `height` give the centre
+  line of the outline, and `runs` is the name, written as in a label. The renderer centres
+  the name and reports one that comes closer than 3 pt to the outline. A wire may end
+  anywhere on a side. Such an end is found automatically and must not be listed.
 - A label's `x` is its left edge (`"align": "left"`) or right edge (`"align": "right"`), and
   `y` is the line it is vertically centred on. `"main"` runs are italic, `"sub"` runs are
   upright subscripts. Use "−" (U+2212) for minus.

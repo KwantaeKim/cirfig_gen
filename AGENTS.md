@@ -306,6 +306,13 @@ drain and source in place, so it does not break rule 6, which is about one symbo
 Offsets in pt from the symbol's top-left corner, unflipped. For a flipped symbol use
 x' = width − x.
 
+`palette/pins.json` holds the named pins of every symbol in this frame. `pins(symbol)` in
+`tools/render.py` returns them for a placed symbol, with its `left`, `top`, `flip` and `rot`
+applied. A layout script reads its pins from there and does not copy numbers. A symbol
+without leads gets points on its outline: the Comp gets two input rows at the spacing of the
+Amp, the FD OpAm gets its inputs and outputs on the rows of its signs, and the PAD and the
+Box-X get the middle of each side. Update the file when the drawing of a symbol changes.
+
 | Symbol         | Size (pt)      | Pins |
 |----------------|----------------|------|
 | NMOS           | 39.40 × 56.60  | gate (2.251, 28.296), drain (37.149, 2.252), source (37.149, 54.348) |
@@ -315,13 +322,13 @@ x' = width − x.
 | Voltage Source | 35.14 × 35.14  | + top (17.570, 2.250), − bottom (17.570, 32.890). DC source, + on top |
 | Voltage Source H | 35.14 × 35.14 | + left (2.250, 17.570), − right (32.890, 17.570). The same source lying down; flip it to put + on the right |
 | Voltage Source Inv | 35.14 × 35.14 | − top (17.570, 2.250), + bottom (17.570, 32.890). The upright source with − on top, since symbols cannot be flipped vertically |
-| Resistor S     | 19.20 × 9.15   | left (1.239, 4.539), right (17.961, 4.576). The Resistor at 55 % with the same 3 pt line, for a small device resistance such as r_o beside a cell. Turn it with "rot": 90 |
+| Resistor S     | 19.20 × 9.15   | left (1.239, 4.538), right (17.961, 4.575). The Resistor at 55 % with the same 3 pt line, for a small device resistance such as r_o beside a cell. Turn it with "rot": 90 |
 | Switch Closed  | 40.00 × 24.90  | left (2.248, 18.581), right (37.752, 18.581), the outer edges of the two contact rings. The Switch with its blade lying on both contacts, for a phase in which the switch conducts. It has the frame and the pins of the Switch, so one replaces the other without moving a wire |
 | Diode H        | 47.92 × 27.04  | anode left (4.000, 13.533), cathode right (43.920, 13.533). The Diode lying down, pointing right. Flip it to point left |
 | Current Arrow  | 14.10 × 26.00  | no pins. A free-standing arrow pointing down (3 pt shaft, filled head as on the Summer), placed beside a wire with a 3 pt gap to mark a current direction. It is never part of a wire |
 | Current Arrow H | 26.00 × 14.10 | no pins. The same arrow pointing right; flip it to point left |
 | NPN            | 42.00 × 53.40  | base (3.999, 26.700), collector top (38.001, 4.003), emitter bottom (38.001, 49.397) |
-| PNP            | 42.01 × 53.36  | base (3.999, 26.671), emitter top (38.010, 4.000), collector bottom (38.010, 49.344) |
+| PNP            | 42.01 × 53.36  | base (4.000, 26.680), emitter top (38.010, 4.000), collector bottom (38.010, 49.360) |
 | Amp Inv        | 72.52 × 57.65  | in− top (2.250, 14.212), in+ bottom (2.250, 43.116), out (70.270, 28.821), each the end of a lead. The Amp with the − input on top, since symbols cannot be flipped vertically. Use it when the feedback runs above the amplifier. The Amp has the same frame and pins, with the + input on top |
 | Comp Signs     | 72.52 × 57.65  | in+ top (2.250, 14.212), in− bottom (2.250, 43.116), out (70.270, 28.821), each the end of a lead. The comparator with input and output leads and the Sum symbol's signs (2.17 pt, butt ends), + on top. It has the frame and the pins of the Amp. The Comp is the bare triangle without leads and signs, whose inputs land on its left edge |
 | Gm             | 41.20 × 76.40  | in+ (3.000, 23.000), in− (3.000, 53.400), sink (38.200, 23.000), source (38.200, 53.400), each on the trapezoid's edge. The transconductor: + and − at the inputs, − and + at the outputs, drawn as the Sum symbol's signs (2.17 pt, butt ends). Write g_m inside as a figure label |

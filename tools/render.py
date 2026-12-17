@@ -45,6 +45,9 @@ gets its label boxes checked: each keeps 3 pt from every wire, symbol, dot and o
 bottom. Every figure gets its dots checked: a dot sits exactly where three or more branches
 meet, and never where two wires run through each other (rules.md 15 and 13). Wires that join
 at a point end on it. Wires that cross are listed, except the two diagonals of a cross-coupling X.
+
+A layout script can import this module and call pins(symbol), which returns the named pins of a
+placed symbol from palette/pins.json.
 """
 import csv
 import json
@@ -325,6 +328,21 @@ def supply_pin(sym, table):
     xs = [p[0] for p in pts if abs(p[1] - y) < 1e-6]
     x = (min(xs) + max(xs)) / 2
     return (w - x if sym.get('flip', False) else x), y
+
+
+def pins(sym):
+    """The named pins of a placed symbol, as {name: (x, y)} in the figure's frame, for layout
+    scripts. sym is a symbol as in the layout JSON: "type", and optionally "left", "top", "flip"
+    and "rot". The offsets come from palette/pins.json. A symbol without pins gives an empty dict."""
+    w, h = palette_table()[sym['type']][1:]
+    L, T = sym.get('left', 0.0), sym.get('top', 0.0)
+    out = {}
+    for name, (x, y) in json.load(open(os.path.join(ROOT, 'palette', 'pins.json'), encoding='utf8'))[sym['type']].items():
+        x, y = L + (w - x if sym.get('flip', False) else x), T + y
+        if sym.get('rot', 0):                                 # a quarter turn clockwise about the centre of the unturned frame
+            x, y = L + w / 2 - (y - T - h / 2), T + h / 2 + (x - L - w / 2)
+        out[name] = (x, y)
+    return out
 
 
 def lean_of(G):

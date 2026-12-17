@@ -219,6 +219,46 @@ below is one method that worked well. Use it when it suits the slide, not as a r
 - When a slide compares two circuits, it can argue one side and keep only the circuit on
   the other.
 
+## HTML pages: a circuit step by step
+
+A circuit that works in phases, such as reset, integrate and count, can be explained on an
+HTML page where a slider steps through time. `references/step-by-step/single_slope.html` is
+the reference. Open it in a browser and move the slider. Use this pattern when the user asks
+for a step-by-step or temporal explanation of a circuit on a page.
+
+- One schematic per state of the circuit. The states differ only in the symbols that a phase
+  changes, such as a Switch against a Switch Closed. One function in the layout script builds
+  every state from the same coordinates, as `references/step-by-step/single_slope.py` does,
+  so nothing moves when the page swaps one picture for another.
+- The layout script also writes `<page>.marks.js`: the viewBox of each state and the points
+  that the page draws on, such as a current path or the middle of a wire. The page reads them
+  from there and never copies a coordinate.
+- The page shows each schematic SVG as the renderer wrote it, and all schematics of a page at
+  one scale. It draws on a layer under the schematic (the translucent line along a current
+  path) and on a layer over it (a logic level, the result). It never edits the SVG.
+- A block stays a block in the circuit. When the page also explains the inside of a block, the
+  inside is a schematic of its own in a zoom-in figure under the circuit: a frame centred on
+  the block and joined to it by a wedge, with the block, the wedge and the frame in one light
+  fill. The reference shows its counter in this way.
+- One slider selects the step, and its label names what a step is, such as Clock. A Play
+  button runs through the steps. The whole figure is drawn from the step number, so any step
+  can be opened directly.
+- The waveforms stand beside the circuit and are drawn only up to the selected moment. Each
+  trace carries the name that its node or terminal has in the schematic.
+- No step falls on an event. In the reference the clock rises at every whole period, EN and
+  the crossing fall on half periods, and each step shows the circuit a quarter period after
+  its clock edge.
+- The relation that decides what happens next is written near the graph as an inequality,
+  such as V_RAMP < V_IN. The event that ends a phase gets a dot and a dotted guide.
+- The figure rules of `CLAUDE.md` hold on the page: labels of one to three words, no
+  explanatory sentences, and one colour code that every element follows.
+- Take a screenshot of the page with a headless browser at several steps and look at each:
+  at least one step per state, and the steps before and after every event. A hash such as
+  `#single-13` opens the page at that step.
+
+Keep the page, its schematic states, its marks file and the layout script together in one
+folder, `output/<name>/`, because the page loads the other files by relative path.
+
 ## Layout JSON
 
 ```json

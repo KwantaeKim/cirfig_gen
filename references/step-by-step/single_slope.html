@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single Slope</title>
+<style>
+/* colour code: the held input blue, the converter's own current, ramp, bits and result green, idle parts grey */
+:root{--sig:#1764c4;--fix:#0b8a5f;--mute:#7b8794;--ink:#111827;--ink-2:#475467;--rule:#d0d5dd}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:40px 28px}
+.fig{border:1px solid var(--rule);border-radius:14px;padding:18px 20px;overflow-x:auto}
+.stage{min-width:900px}                               /* a narrower window scrolls, so the labels stay readable */
+.stage svg{display:block;width:100%;height:auto}
+
+/* controls above the figure: play and clock */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:14px;min-width:900px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.ctl button{font:inherit;font-weight:700;color:var(--ink-2);background:#fff;border:1px solid var(--rule);border-radius:10px;padding:8px 14px;min-width:76px;cursor:pointer}
+.ctl label{display:inline-flex;align-items:center;gap:10px}
+.ctl input[type=range]{width:260px;accent-color:var(--ink)}
+.ctl output{min-width:2ch;font-variant-numeric:tabular-nums;color:var(--ink)}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+
+svg text{font-family:inherit}
+.lab{font-size:16px;font-weight:700}
+.num{font-size:14px;font-weight:700}
+.axis{font-size:15px;font-weight:600}
+.big{font-size:27px;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<div class="fig" id="single">
+  <div class="ctl">
+    <button type="button">Play</button>
+    <label>Clock <input type="range" min="0" max="16" value="0" step="1"> <output>0</output></label>
+  </div>
+  <div class="stage">
+    <svg viewBox="0 0 1100 476" role="img" aria-label="A single-slope converter, clock by clock. A slider selects a clock from 0 to 16, and a Play button steps through the clocks. The circuit is on the left: a reference current I_REF charges a capacitor C_RAMP, a reset switch across the capacitor is closed while EN is low, a comparator compares the capacitor voltage V_RAMP with the held input voltage V_IN, and a counter with the inputs CLK and EN counts the clock while EN and the comparator output are high. The waveforms up to the selected clock are on the right: V_IN, V_RAMP, EN, CLK and the count D_OUT. At clock 0 EN is low, the switch is closed, the reference current flows through the switch to ground, V_RAMP is zero and D_OUT is 0. Then EN goes high, the switch opens, the reference current charges the capacitor, and V_RAMP rises with the slope I_REF divided by C_RAMP, one step in every clock period. While V_RAMP is below V_IN the comparator output is 1 and every clock edge adds one to D_OUT. In this example V_IN is 12 steps. After clock 12 V_RAMP passes V_IN, the comparator output changes to 0, and D_OUT stays at 12 while the ramp keeps rising until clock 16. A zoom-in figure under the circuit, joined to the counter by a wedge, shows the inside of the counter. An AND gate passes CLK while the comparator output CMP is high. The gated clock drives a ripple counter of four flip-flops. Each flip-flop feeds its inverted output back to its data input, so it changes at every rising edge of its clock, and its inverted output is the clock of the next flip-flop. The outputs D_0 to D_3 have the weights 1, 2, 4 and 8, and all four flip-flops are cleared while EN is low. A flip-flop that holds a 1 is filled, and the weights of the filled flip-flops add up to D_OUT, so at the end the flip-flops with the weights 4 and 8 are filled."></svg>
+  </div>
+</div>
+</main>
+
+<script src="single_slope.marks.js"></script>
+<script>
+'use strict';
+/* A circuit step by step. single_slope.marks.js defines CIR: for each state of the circuit the viewBox of its SVG and
+   the points that this page draws on. It defines ZOOM with the same for the inside of the block Counter.
+   single_slope.py writes it together with the SVGs, through tools/render.py.
+   The page shows the SVGs as they are and draws on a layer under them and on a layer over them.
+
+   The slider selects a clock. The figure shows the circuit a quarter period after that clock edge, and the waveforms
+   up to then. Time u runs in clock periods. The clock rises at every whole u, EN rises at u = 0.5 and the ramp gains
+   one step per period, so the ramp passes the input of 12 steps at u = 12.5. No step falls on an event. */
+const NS = 'http://www.w3.org/2000/svg';
+const C = {sig: '#1764c4', fix: '#0b8a5f', mute: '#7b8794', ink2: '#475467', zoom: '#f0f3f7', rule: '#d0d5dd'};
+const fig = document.getElementById('single'), svg = fig.querySelector('svg');
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return parent.appendChild(e);
+}
+/* Text with subscripts: 'V_{IN}' sets IN as a subscript. */
+function txt(parent, x, y, s, cls, attrs) {
+  const t = el('text', Object.assign({x, y, class: cls}, attrs), parent);
+  let down = false;
+  s.split(/(_\{[^}]*\})/).forEach(part => {
+    if (!part) return;
+    const m = part.match(/^_\{(.*)\}$/);
+    if (m) { el('tspan', {dy: 4, 'font-size': '72%'}, t, m[1]); down = true; }
+    else { el('tspan', down ? {dy: -4} : {}, t, part); down = false; }
+  });
+  return t;
+}
+const poly = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+const path = (parent, pts, attrs) => el('path', Object.assign({d: poly(pts), fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, attrs), parent);
+const line = (parent, x1, y1, x2, y2, attrs) => el('line', Object.assign({x1, y1, x2, y2, 'stroke-width': 1.5}, attrs), parent);
+const dot = (parent, x, y, r, colour) => el('circle', {cx: x, cy: y, r, fill: colour, stroke: '#fff', 'stroke-width': 2}, parent);
+
+/* The schematics: one picture per state at the same place, so nothing moves when the state changes.
+   P maps a point of a schematic, in pt, to the page. */
+const S = 1.15, OX = -4.1, OY = 34.3;                  // scale of the schematics, page point of their origin
+const P = p => [OX + S * p[0], OY + S * p[1]];
+
+/* The zoom-in figure: the inside of the block Counter in a frame under the circuit, centred on the block.
+   The block, a wedge from the block to the frame, and the frame have one fill. PZ maps a point of the counter
+   schematic, in pt, to the page. */
+const ZV = ZOOM.viewBox, ZPAD = 10, ZW = S * ZV[2] + 2 * ZPAD, ZT = 320;          // viewBox, padding, width and top of the frame
+const WEDGE = 157;                                     // half the width of the wedge on the frame, so that its edge passes clear of the label CLK
+const [b0, b1] = CIR.single_slope_count.marks.cnt.map(P), bx = (b0[0] + b1[0]) / 2;   // corners and centre of the block
+const ZL = Math.max(6, bx - ZW / 2);
+const PZ = p => [ZL + ZPAD + S * (p[0] - ZV[0]), ZT + ZPAD + S * (p[1] - ZV[1])];
+const ZB = PZ(ZOOM.marks.sum[0])[1] + 34;              // bottom of the frame, under the weights
+const back = el('g', {}, svg);
+el('rect', {x: ZL, y: ZT, width: ZW, height: ZB - ZT, rx: 12, fill: C.zoom, stroke: C.rule, 'stroke-width': 1.5}, back);
+el('rect', {x: b0[0], y: b0[1], width: b1[0] - b0[0], height: b1[1] - b0[1], fill: C.zoom}, back);
+const wedge = [[b0[0], b1[1]], [bx - WEDGE, ZT + 1], [bx + WEDGE, ZT + 1], [b1[0], b1[1]]];
+el('path', {d: poly(wedge) + 'Z', fill: C.zoom}, back);
+path(back, wedge.slice(0, 2), {stroke: C.rule, 'stroke-width': 1.5});
+path(back, wedge.slice(2), {stroke: C.rule, 'stroke-width': 1.5});
+
+const under = el('g', {}, svg), pics = {};
+for (const name in CIR) {
+  const [x, y, w, h] = CIR[name].viewBox;
+  pics[name] = el('image', {href: name + '.svg', x: OX + S * x, y: OY + S * y, width: S * w, height: S * h}, svg);
+}
+el('image', {href: ZOOM.name + '.svg', x: ZL + ZPAD, y: ZT + ZPAD, width: S * ZV[2], height: S * ZV[3]}, svg);
+const over = el('g', {}, svg);
+
+/* The waveforms: time u from U0 at the page point X0, voltage in steps above the 0 V line YB. */
+const N = 16, IN = 12, RISE = .5, U0 = -2.5;           // clocks, input in steps, the moment EN rises, start of the time axis
+const X0 = 650, PXT = 23, YB = 208, PXU = 12;          // left end of the time axis, px per clock, 0 V line, px per step
+const X = u => X0 + (u - U0) * PXT, Y = v => YB - v * PXU;
+const EH = YB + 22, EL = YB + 36, CH = YB + 54, CL = YB + 68, YD = YB + 93;   // levels of EN and CLK, baseline of the count
+const tr = (pts, attrs) => path(over, pts.map(([u, y]) => [X(u), y]), Object.assign({'stroke-linejoin': 'miter', 'stroke-linecap': 'butt'}, attrs));
+const lane = (y, name, colour) => txt(over, X0 - 8, y, name, 'lab', {'text-anchor': 'end', fill: colour});
+
+/* Draws clock s. The whole figure follows from s, so any clock can be opened directly. */
+function draw(s) {
+  const now = s + .25, en = now > RISE, v = Math.max(0, now - RISE), stop = v > IN, count = Math.min(s, IN);
+  const state = en ? 'single_slope_count' : 'single_slope_reset', m = CIR[state].marks;
+  under.textContent = over.textContent = '';
+  for (const name in pics) pics[name].setAttribute('visibility', name === state ? 'visible' : 'hidden');
+
+  // on the circuit: the path of the reference current under it, the logic level of the comparator output and the count over it
+  el('path', {d: poly((en ? m.ref : m.rst).map(P)), fill: 'none', stroke: C.fix, 'stroke-width': 15 * S, 'stroke-opacity': .25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, under);
+  const q = P(m.cmp[0]), d = P(m.out[0]);
+  txt(over, q[0], q[1] - 9, stop ? '0' : '1', 'lab', {'text-anchor': 'middle', fill: stop ? C.ink2 : C.fix});
+  txt(over, d[0] + 11, d[1] + 10, '= ' + count, 'big', {fill: C.fix});
+
+  // in the zoom-in figure: the comparator level again, every flip-flop that holds a 1 filled, and under the
+  // flip-flops their weights. The weights of the filled ones add up to the count beside D_OUT.
+  const z = ZOOM.marks, zq = PZ(z.cmp[0]);
+  txt(over, zq[0], zq[1] - 9, stop ? '0' : '1', 'lab', {'text-anchor': 'middle', fill: stop ? C.ink2 : C.fix});
+  for (let k = 0; k < 4; k++) {
+    const on = count >> k & 1, a = PZ(z.ff[2 * k]), b = PZ(z.ff[2 * k + 1]), w = PZ(z.sum[k]);
+    if (on) el('rect', {x: a[0], y: a[1], width: b[0] - a[0], height: b[1] - a[1], fill: C.fix, 'fill-opacity': .25}, over);
+    txt(over, w[0], w[1] + 22, String(1 << k), 'lab', {'text-anchor': 'middle', fill: on ? C.fix : C.mute});
+  }
+
+  // the held input voltage and the ramp: zero while the switch is closed, then one step per clock
+  line(over, X0, YB, X(N + .5), YB, {stroke: C.mute});
+  line(over, X0, Y(IN), X(N + .5), Y(IN), {stroke: C.sig, 'stroke-width': 3});
+  lane(Y(IN) + 5, 'V_{IN}', C.sig);
+  lane(YB + 5, 'V_{RAMP}', C.fix);
+  tr((en ? [[U0, 0], [RISE, 0], [now, v]] : [[U0, 0], [now, 0]]).map(([u, w]) => [u, Y(w)]), {stroke: C.fix, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+  // the comparator inputs against each other, in the colours of their traces
+  let x = X0 + 2;
+  (en ? [['V_{RAMP}', C.fix], [stop ? '>' : '<', C.ink2], ['V_{IN}', C.sig]] : [['V_{RAMP}', C.fix], ['= 0', C.ink2]])
+    .forEach(([t, colour]) => { x += txt(over, x, Y(15), t, 'lab', {fill: colour}).getBBox().width + 6; });
+  if (s >= 8) {
+    // the slope of the ramp as a triangle beside it
+    tr([[4.5, Y(3)], [7.5, Y(3)], [7.5, Y(6)]], {stroke: C.fix, 'stroke-width': 2, 'stroke-linejoin': 'round'});
+    txt(over, X(8.1), Y(3.6), 'I_{REF} / C_{RAMP}', 'lab', {fill: C.fix});
+  }
+  if (stop) {
+    // the crossing, after which the clock is no longer counted: a dot and a dotted guide
+    line(over, X(IN + RISE), Y(IN), X(IN + RISE), YB, {stroke: C.fix, 'stroke-dasharray': '2 5', 'stroke-width': 2, 'stroke-linecap': 'round'});
+    dot(over, X(IN + RISE), Y(IN), 7, C.fix);
+  }
+  dot(over, X(now), Y(v), 6, C.fix);
+
+  // EN: low during the reset, then high
+  tr(en ? [[U0, EL], [RISE, EL], [RISE, EH], [now, EH]] : [[U0, EL], [now, EL]], {stroke: C.fix, 'stroke-width': 2.5});
+  lane(EL, 'EN', C.fix);
+  // the clock, with every counted edge in green and its count below it
+  const clk = [[U0, CL]];
+  for (let k = U0 + .5; k <= s; k++) clk.push([k, CL], [k, CH], [Math.min(k + .5, now), CH], [Math.min(k + .5, now), CL]);
+  clk.pop();                                           // the clock is high at this moment
+  tr(clk, {stroke: C.mute, 'stroke-width': 2});
+  lane(CL, 'CLK', C.ink2);
+  for (let k = 1; k <= count; k++) {
+    line(over, X(k), CL, X(k), CH, {stroke: C.fix, 'stroke-width': 3.5, 'stroke-linecap': 'round'});
+    txt(over, X(k), YD, String(k), 'num', {'text-anchor': 'middle', fill: C.fix});
+  }
+  lane(YD, 'D_{OUT}', C.fix);
+  txt(over, X(N + .5), YD + 26, 'Time', 'axis', {'text-anchor': 'end', fill: C.ink2});
+}
+
+/* The Play button and the slider. Play shows one step every 700 ms and rests on the last one before it starts again.
+   Moving the slider stops it. The hash #single-7 opens clock 7, which is how a preview of one step is taken. */
+(function stepper(n, ms) {
+  const btn = fig.querySelector('button'), rng = fig.querySelector('input'), out = fig.querySelector('output');
+  let s = 0, t = 0, on = false;
+  const set = k => { s = Math.max(0, Math.min(n, k)); rng.value = s; out.textContent = s; draw(s); };
+  const run = () => { t = setTimeout(() => { set((s + 1) % (n + 1)); run(); }, s === n ? 2200 : ms); };
+  const play = k => { on = k; clearTimeout(t); btn.textContent = k ? 'Pause' : 'Play'; if (k) run(); };
+  rng.max = n;
+  btn.addEventListener('click', () => play(!on));
+  rng.addEventListener('input', () => { play(false); set(+rng.value); });
+  const h = new RegExp('^#' + fig.id + '-(\\d+)$').exec(location.hash);
+  set(h ? +h[1] : 0);
+})(N, 700);
+</script>
+</body>
+</html>

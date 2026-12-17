@@ -263,7 +263,7 @@ drain and source in place, so it does not break rule 6, which is about one symbo
 - Voltage Source, Voltage Source H and Voltage Source Inv are swapped for the variant whose +
   sign lies where the turned + lies. The signs stay upright, and the three share one box and
   one set of pins.
-- Amp, Gm, Comp, FD OpAm, Sum, DFF, DFF QB and the waveform symbols (Clock, Pure-Sine,
+- Amp, Amp Inv, Gm, Comp, FD OpAm, Sum, DFF, DFF QB and the waveform symbols (Clock, Pure-Sine,
   Pseudo-Sine, Noise, ECG, APW, Non-Overlap) carry signs, letters or a time axis. They cannot
   be turned, and the renderer reports them.
 - Labels stay upright text. The anchor at `x`, `y` turns with the figure, and the side of the
@@ -301,6 +301,7 @@ x' = width − x.
 | Current Arrow H | 26.00 × 14.10 | no pins. The same arrow pointing right; flip it to point left |
 | NPN            | 42.00 × 53.40  | base (3.999, 26.700), collector top (38.001, 4.003), emitter bottom (38.001, 49.397) |
 | PNP            | 42.01 × 53.36  | base (3.999, 26.671), emitter top (38.010, 4.000), collector bottom (38.010, 49.344) |
+| Amp Inv        | 72.52 × 57.65  | in− top (2.250, 14.212), in+ bottom (2.250, 43.116), out (70.270, 28.821), each the end of a lead. The Amp with the − input on top, since symbols cannot be flipped vertically. Use it when the feedback runs above the amplifier. The Amp has the same frame and pins, with the + input on top |
 | Gm             | 41.20 × 76.40  | in+ (3.000, 23.000), in− (3.000, 53.400), sink (38.200, 23.000), source (38.200, 53.400), each on the trapezoid's edge. The transconductor: + and − at the inputs, − and + at the outputs, drawn as the Sum symbol's signs (2.17 pt, butt ends). Write g_m inside as a figure label |
 | ADC            | 69.50 × 50.00  | analog in (3.000, 25.000), the tip. Digital out (66.500, 25.000), the middle of the flat side. The body carries no text. Write ADC inside as a figure label on the pin row, its left edge 17.5 pt from the tip (x = left + 20.5). The pointed side faces the analog side (rule 29). Flip it when the signal runs right to left, and then the label's right edge is 17.5 pt from the tip |
 | DAC            | 69.50 × 50.00  | digital in (3.000, 25.000), the middle of the flat side. Analog out (66.500, 25.000), the tip. The ADC mirrored. Write DAC inside as a figure label on the pin row, its right edge 17.5 pt from the tip (x = left + 49.0, align right). Flip it when the signal runs right to left, and then the label's left edge is 17.5 pt from the tip |

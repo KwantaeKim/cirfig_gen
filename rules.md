@@ -94,3 +94,11 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
     level. Their figures share one vertical frame, so they line up when placed at the same y.
 28. When a lead is too short for a Current Arrow and its 3 pt gaps, the arrow goes beside the
     device body, with its label on the outer side of the arrow.
+
+## Data converters
+
+29. The pointed side of an ADC or DAC faces the analog side, which is the input of an ADC and
+    the output of a DAC. The flat side is the digital side. With the signal running left to
+    right, the ADC points left and the DAC points right, as the palette draws them. Flip the
+    symbol when the signal runs right to left. The name ADC or DAC is a figure label inside
+    the body, so it is never mirrored.

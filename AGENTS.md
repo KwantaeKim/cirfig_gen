@@ -290,6 +290,8 @@ x' = width − x.
 | NPN            | 42.00 × 53.40  | base (3.999, 26.700), collector top (38.001, 4.003), emitter bottom (38.001, 49.397) |
 | PNP            | 42.01 × 53.36  | base (3.999, 26.671), emitter top (38.010, 4.000), collector bottom (38.010, 49.344) |
 | Gm             | 41.20 × 76.40  | in+ (3.000, 23.000), in− (3.000, 53.400), sink (38.200, 23.000), source (38.200, 53.400), each on the trapezoid's edge. The transconductor: + and − at the inputs, − and + at the outputs, drawn as the Sum symbol's signs (2.17 pt, butt ends). Write g_m inside as a figure label |
+| ADC            | 69.50 × 50.00  | analog in (3.000, 25.000), the tip. Digital out (66.500, 25.000), the middle of the flat side. The body carries no text. Write ADC inside as a figure label on the pin row, its left edge 17.5 pt from the tip (x = left + 20.5). The pointed side faces the analog side (rule 29). Flip it when the signal runs right to left, and then the label's right edge is 17.5 pt from the tip |
+| DAC            | 69.50 × 50.00  | digital in (3.000, 25.000), the middle of the flat side. Analog out (66.500, 25.000), the tip. The ADC mirrored. Write DAC inside as a figure label on the pin row, its right edge 17.5 pt from the tip (x = left + 49.0, align right). Flip it when the signal runs right to left, and then the label's left edge is 17.5 pt from the tip |
 | VDD            | 22.90 × 16.70  | pin (11.447, 14.905), the bottom of the stem |
 | GND            | 14.80 × 14.60  | pin (7.400, 1.799), the middle of the top bar |
 | Voltage Node   | 12.60 × 12.60  | centre (6.300, 6.300). A wire ends on the ring's centre line, 3.242 from the centre. The ring's outer edge is 4.742 from the centre. |

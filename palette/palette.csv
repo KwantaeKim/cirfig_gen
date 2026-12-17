@@ -38,6 +38,8 @@ Gm,Gm.svg,41.20,76.40,1.0000,3.00,signs 2.17
 Comp,Comp.svg,61.90,57.70,0.7499,3.00,
 FD OpAm,FD OpAm.svg,75.40,66.30,0.7504,3.00,
 Buffer,Buffer.svg,56.19,41.31,1.3334,3.00,
+ADC,ADC.svg,69.50,50.00,1.0000,3.00,
+DAC,DAC.svg,69.50,50.00,1.0000,3.00,
 Inverter,INV.svg,54.52,36.39,0.7500,3.00,
 Inverter Small,Inverter_small.svg,42.19,27.56,1.3334,3.00,
 AND,AND.svg,49.88,37.07,0.7500,3.00,

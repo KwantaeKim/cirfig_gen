@@ -162,6 +162,9 @@ turned figure it also checks the label clearance. Everything else is on you.
   side touches the digital wire. The renderer checks only that the label inside the body
   names the symbol. It cannot see which wire is analog, so read the direction of every
   converter back against the netlist in the preview.
+- Internal nodes follow rule 31: the name of a node without a terminal sits 3 pt above its
+  horizontal wire or 3 pt to the right of its vertical wire, and on the opposite side only
+  when that side is occupied.
 - Match `references/`. Before a new layout, open the closest figure there and reuse its
   spacings: device pitch, wire length between stacked devices, label gaps. Figures that go
   into one deck share the same spacings.

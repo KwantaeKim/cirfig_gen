@@ -112,3 +112,11 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
     outline. A wire ends on a side of the outline, never on a corner. Never draw a block for
     a device, gate or converter that the palette has, and never for a fact, a number or a
     step of a process.
+
+## Internal nodes
+
+31. The name of an internal node, which is a node without a terminal such as the output of a
+    stage or the input node of an amplifier, goes beside a wire of that node, with a 3 pt gap
+    between the label and the wire. It sits above a horizontal wire or to the right of a
+    vertical wire. When a symbol, a wire or another label occupies that side, it sits on the
+    opposite side.

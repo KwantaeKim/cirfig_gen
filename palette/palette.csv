@@ -6,6 +6,7 @@ Inductor,Inductor.svg,36.90,8.55,0.7500,3.00,
 Crystal,Crystal.svg,35.30,42.40,0.7495,3.00,
 Box-X,Chopper.svg,70.40,32.10,0.7500,3.00,
 Switch,Switch.svg,40.00,24.90,0.7492,3.00,
+Switch Closed,Switch Closed.svg,40.00,24.90,0.7492,3.00,
 Diode,Diode.svg,27.04,47.92,1.3333,3.00,triangle outline 1.00
 Diode H,Diode H.svg,47.92,27.04,1.3333,3.00,triangle outline 1.00
 Current Source,Current Source.svg,35.14,35.14,0.7499,3.00,

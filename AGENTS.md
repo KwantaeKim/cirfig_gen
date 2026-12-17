@@ -295,6 +295,7 @@ x' = width − x.
 | Voltage Source H | 35.14 × 35.14 | + left (2.250, 17.570), − right (32.890, 17.570). The same source lying down; flip it to put + on the right |
 | Voltage Source Inv | 35.14 × 35.14 | − top (17.570, 2.250), + bottom (17.570, 32.890). The upright source with − on top, since symbols cannot be flipped vertically |
 | Resistor S     | 19.20 × 9.15   | left (1.239, 4.539), right (17.961, 4.576). The Resistor at 55 % with the same 3 pt line, for a small device resistance such as r_o beside a cell. Turn it with "rot": 90 |
+| Switch Closed  | 40.00 × 24.90  | left (2.248, 18.581), right (37.752, 18.581), the outer edges of the two contact rings. The Switch with its blade lying on both contacts, for a phase in which the switch conducts. It has the frame and the pins of the Switch, so one replaces the other without moving a wire |
 | Diode H        | 47.92 × 27.04  | anode left (4.000, 13.533), cathode right (43.920, 13.533). The Diode lying down, pointing right. Flip it to point left |
 | Current Arrow  | 14.10 × 26.00  | no pins. A free-standing arrow pointing down (3 pt shaft, filled head as on the Summer), placed beside a wire with a 3 pt gap to mark a current direction. It is never part of a wire |
 | Current Arrow H | 26.00 × 14.10 | no pins. The same arrow pointing right; flip it to point left |

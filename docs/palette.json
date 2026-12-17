@@ -16,387 +16,415 @@
    "flip": false
   },
   {
+   "id": "Resistor S",
+   "type": "Resistor S",
+   "left": 295.4,
+   "top": 36.55,
+   "flip": false
+  },
+  {
    "id": "Inductor",
    "type": "Inductor",
-   "left": 286.55,
+   "left": 408.55,
    "top": 36.85,
    "flip": false
   },
   {
    "id": "Crystal",
    "type": "Crystal",
-   "left": 409.35,
+   "left": 531.35,
    "top": 19.925,
    "flip": false
   },
   {
    "id": "Box-X",
    "type": "Box-X",
-   "left": 513.8,
+   "left": 635.8,
    "top": 25.075,
    "flip": false
   },
   {
    "id": "Switch",
    "type": "Switch",
-   "left": 651.0,
+   "left": 773.0,
    "top": 28.675,
    "flip": false
   },
   {
    "id": "Diode",
    "type": "Diode",
-   "left": 779.48,
-   "top": 17.165,
+   "left": 47.48,
+   "top": 138.6533,
    "flip": false
   },
   {
    "id": "Diode H",
    "type": "Diode H",
-   "left": 37.04,
+   "left": 159.04,
    "top": 149.0933,
    "flip": false
   },
   {
    "id": "Current Source",
    "type": "Current Source",
-   "left": 165.43,
+   "left": 287.43,
+   "top": 145.0433,
+   "flip": false
+  },
+  {
+   "id": "Current Source Inv",
+   "type": "Current Source Inv",
+   "left": 409.43,
    "top": 145.0433,
    "flip": false
   },
   {
    "id": "Voltage Source",
    "type": "Voltage Source",
-   "left": 287.43,
+   "left": 531.43,
    "top": 145.0433,
    "flip": false
   },
   {
    "id": "Voltage Source H",
    "type": "Voltage Source H",
-   "left": 409.43,
+   "left": 653.43,
    "top": 145.0433,
    "flip": false
   },
   {
    "id": "Voltage Source Inv",
    "type": "Voltage Source Inv",
-   "left": 531.43,
+   "left": 775.43,
    "top": 145.0433,
    "flip": false
   },
   {
    "id": "Current Arrow",
    "type": "Current Arrow",
-   "left": 663.95,
-   "top": 149.6133,
+   "left": 53.95,
+   "top": 271.1016,
    "flip": false
   },
   {
    "id": "Current Arrow H",
    "type": "Current Arrow H",
-   "left": 780.0,
-   "top": 155.5633,
+   "left": 170.0,
+   "top": 277.0516,
    "flip": false
   },
   {
    "id": "VDD",
    "type": "VDD",
-   "left": 49.55,
+   "left": 293.55,
    "top": 275.7516,
    "flip": false
   },
   {
    "id": "GND",
    "type": "GND",
-   "left": 175.6,
+   "left": 419.6,
    "top": 276.8016,
    "flip": false
   },
   {
    "id": "GND Inv",
    "type": "GND Inv",
-   "left": 297.6,
+   "left": 541.6,
    "top": 276.8016,
    "flip": false
   },
   {
    "id": "PAD",
    "type": "PAD",
-   "left": 416.25,
+   "left": 660.25,
    "top": 273.3516,
    "flip": false
   },
   {
    "id": "Voltage Node",
    "type": "Voltage Node",
-   "left": 542.7,
+   "left": 786.7,
    "top": 277.8016,
    "flip": false
   },
   {
    "id": "Line",
    "type": "Line",
-   "left": 658.1,
-   "top": 281.8516,
+   "left": 48.1,
+   "top": 403.3398,
    "flip": false
   },
   {
    "id": "NMOS",
    "type": "NMOS",
-   "left": 773.3,
-   "top": 255.8016,
+   "left": 163.3,
+   "top": 377.2898,
    "flip": false
   },
   {
    "id": "PMOS",
    "type": "PMOS",
-   "left": 41.31,
+   "left": 285.31,
    "top": 377.3098,
    "flip": false
   },
   {
    "id": "NMOS HV",
    "type": "NMOS HV",
-   "left": 163.3,
+   "left": 407.3,
    "top": 377.2898,
    "flip": false
   },
   {
    "id": "PMOS HV",
    "type": "PMOS HV",
-   "left": 285.31,
+   "left": 529.31,
    "top": 377.3098,
    "flip": false
   },
   {
    "id": "NMOS Thick",
    "type": "NMOS Thick",
-   "left": 407.3,
+   "left": 651.3,
    "top": 377.2898,
    "flip": false
   },
   {
    "id": "PMOS Thick",
    "type": "PMOS Thick",
-   "left": 529.31,
+   "left": 773.31,
    "top": 377.3098,
    "flip": false
   },
   {
    "id": "NMOS B-S",
    "type": "NMOS B-S",
-   "left": 646.05,
-   "top": 375.5898,
+   "left": 36.05,
+   "top": 497.0781,
    "flip": false
   },
   {
    "id": "PMOS B-S",
    "type": "PMOS B-S",
-   "left": 769.525,
-   "top": 377.3098,
+   "left": 159.525,
+   "top": 498.7981,
    "flip": false
   },
   {
    "id": "NMOS Diode",
    "type": "NMOS Diode",
-   "left": 32.9,
+   "left": 276.9,
    "top": 491.1281,
    "flip": false
   },
   {
    "id": "PMOS Diode",
    "type": "PMOS Diode",
-   "left": 154.925,
+   "left": 398.925,
    "top": 491.1331,
    "flip": false
   },
   {
    "id": "NPN",
    "type": "NPN",
-   "left": 284.0,
+   "left": 528.0,
    "top": 500.3781,
    "flip": false
   },
   {
    "id": "PNP",
    "type": "PNP",
-   "left": 405.995,
+   "left": 649.995,
    "top": 500.3981,
    "flip": false
   },
   {
    "id": "Amp",
    "type": "Amp",
-   "left": 512.74,
+   "left": 756.74,
    "top": 498.2531,
    "flip": false
   },
   {
    "id": "Gm",
    "type": "Gm",
-   "left": 650.4,
-   "top": 488.8781,
+   "left": 40.4,
+   "top": 610.3664,
    "flip": false
   },
   {
    "id": "Comp",
    "type": "Comp",
-   "left": 762.05,
-   "top": 498.2281,
+   "left": 152.05,
+   "top": 619.7164,
    "flip": false
   },
   {
    "id": "FD OpAm",
    "type": "FD OpAm",
-   "left": 23.3,
+   "left": 267.3,
    "top": 615.4164,
    "flip": false
   },
   {
    "id": "Buffer",
    "type": "Buffer",
-   "left": 154.905,
+   "left": 398.905,
    "top": 627.9114,
+   "flip": false
+  },
+  {
+   "id": "ADC",
+   "type": "ADC",
+   "left": 514.25,
+   "top": 623.5664,
+   "flip": false
+  },
+  {
+   "id": "DAC",
+   "type": "DAC",
+   "left": 636.25,
+   "top": 623.5664,
    "flip": false
   },
   {
    "id": "Inverter",
    "type": "Inverter",
-   "left": 277.74,
+   "left": 765.74,
    "top": 630.3714,
    "flip": false
   },
   {
    "id": "Inverter Small",
    "type": "Inverter Small",
-   "left": 405.905,
-   "top": 634.7864,
+   "left": 39.905,
+   "top": 756.2747,
    "flip": false
   },
   {
    "id": "AND",
    "type": "AND",
-   "left": 524.06,
-   "top": 630.0314,
+   "left": 158.06,
+   "top": 751.5197,
    "flip": false
   },
   {
    "id": "NAND",
    "type": "NAND",
-   "left": 641.545,
-   "top": 630.0314,
+   "left": 275.545,
+   "top": 751.5197,
    "flip": false
   },
   {
    "id": "OR",
    "type": "OR",
-   "left": 765.85,
-   "top": 630.0314,
+   "left": 399.85,
+   "top": 751.5197,
    "flip": false
   },
   {
    "id": "NOR",
    "type": "NOR",
-   "left": 29.415,
+   "left": 517.415,
    "top": 751.5197,
    "flip": false
   },
   {
    "id": "XOR",
    "type": "XOR",
-   "left": 152.99,
+   "left": 640.99,
    "top": 751.5197,
    "flip": false
   },
   {
    "id": "Mux",
    "type": "Mux",
-   "left": 287.235,
+   "left": 775.235,
    "top": 739.7947,
    "flip": false
   },
   {
    "id": "DFF",
    "type": "DFF",
-   "left": 401.345,
-   "top": 746.0897,
+   "left": 35.345,
+   "top": 867.578,
    "flip": false
   },
   {
    "id": "DFF QB",
    "type": "DFF QB",
-   "left": 519.435,
-   "top": 744.5297,
+   "left": 153.435,
+   "top": 866.018,
    "flip": false
   },
   {
    "id": "Ring Oscillator",
    "type": "Ring Oscillator",
-   "left": 627.855,
-   "top": 728.9297,
+   "left": 261.855,
+   "top": 850.418,
    "flip": false
   },
   {
    "id": "Sum",
    "type": "Sum",
-   "left": 759.125,
-   "top": 742.4397,
+   "left": 393.125,
+   "top": 863.928,
    "flip": false
   },
   {
    "id": "Pure-Sine",
    "type": "Pure-Sine",
-   "left": 37.85,
+   "left": 525.85,
    "top": 859.143,
    "flip": false
   },
   {
    "id": "Pseudo-Sine",
    "type": "Pseudo-Sine",
-   "left": 154.05,
+   "left": 642.05,
    "top": 851.043,
    "flip": false
   },
   {
    "id": "Clock",
    "type": "Clock",
-   "left": 281.85,
+   "left": 769.85,
    "top": 874.743,
    "flip": false
   },
   {
    "id": "Noise",
    "type": "Noise",
-   "left": 380.08,
-   "top": 866.278,
+   "left": 14.08,
+   "top": 987.7663,
    "flip": false
   },
   {
    "id": "ECG",
    "type": "ECG",
-   "left": 508.315,
-   "top": 853.338,
+   "left": 142.315,
+   "top": 974.8262,
    "flip": false
   },
   {
    "id": "APW",
    "type": "APW",
-   "left": 630.315,
-   "top": 855.763,
+   "left": 264.315,
+   "top": 977.2513,
    "flip": false
   },
   {
    "id": "Non-Overlap",
    "type": "Non-Overlap",
-   "left": 773.33,
-   "top": 873.803,
+   "left": 407.33,
+   "top": 995.2912,
    "flip": false
   },
   {
    "id": "Light",
    "type": "Light",
-   "left": 42.235,
+   "left": 530.235,
    "top": 998.8713,
    "flip": false
   }
@@ -431,12 +459,24 @@
   {
    "runs": [
     [
+     "Resistor S",
+     "sub"
+    ]
+   ],
+   "size": 18.0,
+   "x": 280.666,
+   "y": 91.4034,
+   "align": "left"
+  },
+  {
+   "runs": [
+    [
      "Inductor",
      "sub"
     ]
    ],
    "size": 18.0,
-   "x": 285.3213,
+   "x": 407.3213,
    "y": 91.4034,
    "align": "left"
   },
@@ -448,7 +488,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 410.3213,
+   "x": 532.3213,
    "y": 91.4034,
    "align": "left"
   },
@@ -460,7 +500,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 534.7881,
+   "x": 656.7881,
    "y": 90.964,
    "align": "left"
   },
@@ -472,7 +512,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 655.1416,
+   "x": 777.1416,
    "y": 91.4034,
    "align": "left"
   },
@@ -484,8 +524,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 779.333,
-   "y": 91.4034,
+   "x": 47.333,
+   "y": 212.8917,
    "align": "left"
   },
   {
@@ -496,7 +536,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 42.4141,
+   "x": 164.4141,
    "y": 212.8917,
    "align": "left"
   },
@@ -508,7 +548,19 @@
     ]
    ],
    "size": 18.0,
-   "x": 147.1904,
+   "x": 269.1904,
+   "y": 212.5753,
+   "align": "left"
+  },
+  {
+   "runs": [
+    [
+     "Current Source Inv",
+     "sub"
+    ]
+   ],
+   "size": 18.0,
+   "x": 382.7119,
    "y": 212.5753,
    "align": "left"
   },
@@ -520,7 +572,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 269.1816,
+   "x": 513.1816,
    "y": 212.8917,
    "align": "left"
   },
@@ -532,7 +584,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 386.2627,
+   "x": 630.2627,
    "y": 212.8917,
    "align": "left"
   },
@@ -544,7 +596,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 504.7031,
+   "x": 748.7031,
    "y": 212.8917,
    "align": "left"
   },
@@ -556,8 +608,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 637.6572,
-   "y": 212.5753,
+   "x": 27.6572,
+   "y": 334.0636,
    "align": "left"
   },
   {
@@ -568,8 +620,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 754.7383,
-   "y": 212.5753,
+   "x": 144.7383,
+   "y": 334.0636,
    "align": "left"
   },
   {
@@ -580,7 +632,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 50.6172,
+   "x": 294.6172,
    "y": 333.9405,
    "align": "left"
   },
@@ -592,7 +644,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 172.0693,
+   "x": 416.0693,
    "y": 334.0636,
    "align": "left"
   },
@@ -604,7 +656,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 285.5908,
+   "x": 529.5908,
    "y": 334.0636,
    "align": "left"
   },
@@ -616,7 +668,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 416.6172,
+   "x": 660.6172,
    "y": 333.9405,
    "align": "left"
   },
@@ -628,7 +680,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 517.5615,
+   "x": 761.5615,
    "y": 334.38,
    "align": "left"
   },
@@ -640,8 +692,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 660.8838,
-   "y": 334.38,
+   "x": 50.8838,
+   "y": 455.8683,
    "align": "left"
   },
   {
@@ -652,8 +704,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 778.2402,
-   "y": 334.0636,
+   "x": 168.2402,
+   "y": 455.5519,
    "align": "left"
   },
   {
@@ -664,7 +716,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 46.5098,
+   "x": 290.5098,
    "y": 455.5519,
    "align": "left"
   },
@@ -676,7 +728,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 160.04,
+   "x": 404.04,
    "y": 455.5519,
    "align": "left"
   },
@@ -688,7 +740,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 282.3096,
+   "x": 526.3096,
    "y": 455.5519,
    "align": "left"
   },
@@ -700,7 +752,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 398.0195,
+   "x": 642.0195,
    "y": 455.8683,
    "align": "left"
   },
@@ -712,7 +764,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 520.2891,
+   "x": 764.2891,
    "y": 455.8683,
    "align": "left"
   },
@@ -724,8 +776,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 646.4023,
-   "y": 455.5519,
+   "x": 36.4023,
+   "y": 577.0401,
    "align": "left"
   },
   {
@@ -736,8 +788,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 768.6719,
-   "y": 455.5519,
+   "x": 158.6719,
+   "y": 577.0401,
    "align": "left"
   },
   {
@@ -748,7 +800,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 31.2051,
+   "x": 275.2051,
    "y": 577.3565,
    "align": "left"
   },
@@ -760,7 +812,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 153.4746,
+   "x": 397.4746,
    "y": 577.3565,
    "align": "left"
   },
@@ -772,7 +824,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 294.6172,
+   "x": 538.6172,
    "y": 576.9171,
    "align": "left"
   },
@@ -784,7 +836,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 416.8867,
+   "x": 660.8867,
    "y": 576.9171,
    "align": "left"
   },
@@ -796,7 +848,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 538.0693,
+   "x": 782.0693,
    "y": 576.9171,
    "align": "left"
   },
@@ -808,8 +860,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 662.7969,
-   "y": 577.0401,
+   "x": 52.7969,
+   "y": 698.5284,
    "align": "left"
   },
   {
@@ -820,8 +872,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 779.0635,
-   "y": 577.0401,
+   "x": 169.0635,
+   "y": 698.5284,
    "align": "left"
   },
   {
@@ -832,7 +884,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 38.3154,
+   "x": 282.3154,
    "y": 698.5284,
    "align": "left"
   },
@@ -844,8 +896,32 @@
     ]
    ],
    "size": 18.0,
-   "x": 168.5186,
+   "x": 412.5186,
    "y": 698.8448,
+   "align": "left"
+  },
+  {
+   "runs": [
+    [
+     "ADC",
+     "sub"
+    ]
+   ],
+   "size": 18.0,
+   "x": 538.3477,
+   "y": 698.5284,
+   "align": "left"
+  },
+  {
+   "runs": [
+    [
+     "DAC",
+     "sub"
+    ]
+   ],
+   "size": 18.0,
+   "x": 660.3477,
+   "y": 698.5284,
    "align": "left"
   },
   {
@@ -856,7 +932,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 286.9531,
+   "x": 774.9531,
    "y": 698.4054,
    "align": "left"
   },
@@ -868,8 +944,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 394.457,
-   "y": 698.8448,
+   "x": 28.457,
+   "y": 820.3331,
    "align": "left"
   },
   {
@@ -880,8 +956,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 538.3477,
-   "y": 698.4054,
+   "x": 172.3477,
+   "y": 819.8937,
    "align": "left"
   },
   {
@@ -892,8 +968,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 656.7969,
-   "y": 698.4054,
+   "x": 290.7969,
+   "y": 819.8937,
    "align": "left"
   },
   {
@@ -904,8 +980,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 785.6201,
-   "y": 698.5284,
+   "x": 419.6201,
+   "y": 820.0167,
    "align": "left"
   },
   {
@@ -916,7 +992,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 50.0693,
+   "x": 538.0693,
    "y": 820.0167,
    "align": "left"
   },
@@ -928,7 +1004,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 172.3389,
+   "x": 660.3389,
    "y": 820.0167,
    "align": "left"
   },
@@ -940,7 +1016,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 295.1592,
+   "x": 783.1592,
    "y": 819.8937,
    "align": "left"
   },
@@ -952,8 +1028,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 417.4375,
-   "y": 819.8937,
+   "x": 51.4375,
+   "y": 941.3819,
    "align": "left"
   },
   {
@@ -964,8 +1040,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 530.6895,
-   "y": 820.0167,
+   "x": 164.6895,
+   "y": 941.505,
    "align": "left"
   },
   {
@@ -976,8 +1052,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 636.002,
-   "y": 820.3331,
+   "x": 270.002,
+   "y": 941.8214,
    "align": "left"
   },
   {
@@ -988,8 +1064,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 782.3389,
-   "y": 820.0167,
+   "x": 416.3389,
+   "y": 941.505,
    "align": "left"
   },
   {
@@ -1000,7 +1076,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 38.0342,
+   "x": 526.0342,
    "y": 941.8214,
    "align": "left"
   },
@@ -1012,7 +1088,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 153.1992,
+   "x": 641.1992,
    "y": 941.8214,
    "align": "left"
   },
@@ -1024,7 +1100,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 291.6025,
+   "x": 779.6025,
    "y": 941.8214,
    "align": "left"
   },
@@ -1036,8 +1112,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 413.6025,
-   "y": 941.8214,
+   "x": 47.6025,
+   "y": 1063.3097,
    "align": "left"
   },
   {
@@ -1048,8 +1124,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 538.3389,
-   "y": 941.505,
+   "x": 172.3389,
+   "y": 1062.9933,
    "align": "left"
   },
   {
@@ -1060,8 +1136,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 659.5244,
-   "y": 941.3819,
+   "x": 293.5244,
+   "y": 1062.8702,
    "align": "left"
   },
   {
@@ -1072,8 +1148,8 @@
     ]
    ],
    "size": 18.0,
-   "x": 763.4746,
-   "y": 941.8214,
+   "x": 397.4746,
+   "y": 1063.3097,
    "align": "left"
   },
   {
@@ -1084,7 +1160,7 @@
     ]
    ],
    "size": 18.0,
-   "x": 48.9766,
+   "x": 536.9766,
    "y": 1063.3097,
    "align": "left"
   }

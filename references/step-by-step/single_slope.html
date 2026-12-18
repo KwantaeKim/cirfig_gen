@@ -38,7 +38,7 @@ svg text{font-family:inherit}
     <button type="button">Play</button>
     <span class="nav">
       <button type="button" class="step" aria-label="Previous Clock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5v11L4 8z"/></svg></button>
-      <span>Clock <output>0</output></span>
+      <span>Clock <output>00</output></span>
       <button type="button" class="step" aria-label="Next Clock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v11L12 8z"/></svg></button>
     </span>
   </div>
@@ -187,11 +187,12 @@ function draw(s) {
 
 /* The Play button and the left and right buttons. Play shows one step every 700 ms and rests on the last one before it
    starts again. The left button goes one clock back and the right button one clock on, and either one stops Play.
+   The clock number is written with two digits, so the buttons keep their place.
    The hash #single-7 opens clock 7, which is how a preview of one step is taken. */
 (function stepper(n, ms) {
   const btn = fig.querySelector('button'), [prev, next] = fig.querySelectorAll('.step'), out = fig.querySelector('output');
   let s = 0, t = 0, on = false;
-  const set = k => { s = Math.max(0, Math.min(n, k)); out.textContent = s; prev.disabled = s === 0; next.disabled = s === n; draw(s); };
+  const set = k => { s = Math.max(0, Math.min(n, k)); out.textContent = String(s).padStart(2, '0'); prev.disabled = s === 0; next.disabled = s === n; draw(s); };
   const run = () => { t = setTimeout(() => { set((s + 1) % (n + 1)); run(); }, s === n ? 2200 : ms); };
   const play = k => { on = k; clearTimeout(t); btn.textContent = k ? 'Pause' : 'Play'; if (k) run(); };
   btn.addEventListener('click', () => play(!on));

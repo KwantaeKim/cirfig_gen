@@ -243,8 +243,9 @@ of a circuit on a page.
   wedge and the frame are drawn half transparent, so the zoom-in area stays lighter than the
   circuit. The block keeps its white fill. The reference shows its counter in this way.
 - A left and a right button select the step, and the label between them names what a step
-  is, such as Clock. A Play button runs through the steps. The whole figure is drawn from the
-  step number, so any step can be opened directly.
+  is, such as Clock. The step number is written with two digits, such as Clock 01, so the
+  buttons keep their place when the number grows. A Play button runs through the steps. The
+  whole figure is drawn from the step number, so any step can be opened directly.
 - The waveforms stand beside the circuit and are drawn only up to the selected moment. Each
   trace carries the name that its node or terminal has in the schematic.
 - No step falls on an event. In the reference the clock rises at every whole period, EN and

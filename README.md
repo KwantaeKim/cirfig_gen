@@ -377,7 +377,7 @@ makes, and they are just as useful for a slide you build by hand.
 | `palette/` | The 64 symbol SVGs, `palette.csv` with each symbol's size on the slide and its line widths, and `pins.json` with each symbol's named pins |
 | `references/` | The reference figures, each as JSON, SVG and PNG |
 | `references/plots/` | The reference plots, one folder per plot with its script, its data and a PNG |
-| `references/step-by-step/` | The reference for a step-by-step HTML page: `single_slope.html` with its slider, the two schematic states and the zoom-in schematic it shows, the points it draws on, and the layout script that writes them |
+| `references/step-by-step/` | The reference for a step-by-step HTML page: `single_slope.html` with its step buttons, the two schematic states and the zoom-in schematic it shows, the points it draws on, and the layout script that writes them |
 | `docs/` | The palette sheet shown in this README. `palette.py` lays out every symbol, renders the sheet through `tools/render.py` and rasterizes it on white |
 | `tools/render.py` | Turns a layout JSON into one SVG and checks it. Standard library only |
 | `tools/layout.py` | Helpers for a layout script: place a symbol by a named pin, add wires, terminals, supplies and labels, write the JSON and render it |

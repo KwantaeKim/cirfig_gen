@@ -222,9 +222,10 @@ below is one method that worked well. Use it when it suits the slide, not as a r
 ## HTML pages: a circuit step by step
 
 A circuit that works in phases, such as reset, integrate and count, can be explained on an
-HTML page where a slider steps through time. `references/step-by-step/single_slope.html` is
-the reference. Open it in a browser and move the slider. Use this pattern when the user asks
-for a step-by-step or temporal explanation of a circuit on a page.
+HTML page where a left and a right button step through time.
+`references/step-by-step/single_slope.html` is the reference. Open it in a browser and press
+the buttons. Use this pattern when the user asks for a step-by-step or temporal explanation
+of a circuit on a page.
 
 - One schematic per state of the circuit. The states differ only in the symbols that a phase
   changes, such as a Switch against a Switch Closed. One function in the layout script builds
@@ -238,11 +239,12 @@ for a step-by-step or temporal explanation of a circuit on a page.
   path) and on a layer over it (a logic level, the result). It never edits the SVG.
 - A block stays a block in the circuit. When the page also explains the inside of a block, the
   inside is a schematic of its own in a zoom-in figure under the circuit: a frame centred on
-  the block and joined to it by a wedge, with the block, the wedge and the frame in one light
-  fill. The reference shows its counter in this way.
-- One slider selects the step, and its label names what a step is, such as Clock. A Play
-  button runs through the steps. The whole figure is drawn from the step number, so any step
-  can be opened directly.
+  the block and joined to it by a wedge, with the wedge and the frame in one light fill. The
+  wedge and the frame are drawn half transparent, so the zoom-in area stays lighter than the
+  circuit. The block keeps its white fill. The reference shows its counter in this way.
+- A left and a right button select the step, and the label between them names what a step
+  is, such as Clock. A Play button runs through the steps. The whole figure is drawn from the
+  step number, so any step can be opened directly.
 - The waveforms stand beside the circuit and are drawn only up to the selected moment. Each
   trace carries the name that its node or terminal has in the schematic.
 - No step falls on an event. In the reference the clock rises at every whole period, EN and

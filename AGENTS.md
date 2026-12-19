@@ -235,6 +235,12 @@ circuit on a page.
 | `dual_slope.html`   | Three states, with the branch that rests in grey |
 | `triple_slope.html` | Four states over four conversions, with the parts that rest in grey, and a chart that keeps the result of every conversion |
 
+- The pages share two files. `steps.css` holds the look of a page and its colour code.
+  `steps.js` holds the same colours, the helpers that draw on the SVG, `pictures()`, which
+  shows the states and the layers under and over them, and `stepper()`, which runs the
+  buttons. A page holds only its own figure: the place of the circuit, the waveforms and a
+  function `draw(step)`. Start a new page from the closest reference, and change the two
+  shared files only for something that every page needs.
 - One schematic per state of the circuit. The states differ only in the symbols that a phase
   changes, such as a Switch against a Switch Closed. One function in the layout script builds
   every state from the same coordinates, as `references/step-by-step/single_slope.py` does,
@@ -260,8 +266,8 @@ circuit on a page.
   twice: at full strength outside the boxes, and at 28 % inside them, which turns its black
   into the grey `#b8b8b8`. Each of the two areas is a clip path that holds one path, and the
   boxes of a state do not overlap. Do not use a mask for it, because Safari leaves out thin
-  vertical lines of a picture that is shown through a mask. `dual_slope.html` and
-  `triple_slope.html` do this.
+  vertical lines of a picture that is shown through a mask. `pictures()` in `steps.js` does
+  this for every state that has the mark, as in `dual_slope.html` and `triple_slope.html`.
 - The input of the circuit has one colour everywhere. A label beside the buttons names it,
   such as Voltage Input V<sub>IN</sub>, and its name in the circuit has the same colour
   while its branch works. The layout script gives that label the colour in the states in
@@ -284,8 +290,9 @@ circuit on a page.
   at least one step per state, and the steps before and after every event. A hash such as
   `#single-13` opens the page at that step.
 
-Keep the page, its schematic states, its marks file and the layout script together in one
-folder, `output/<name>/`, because the page loads the other files by relative path.
+Keep the page, a copy of `steps.js` and `steps.css`, its schematic states, its marks file and
+the layout script together in one folder, `output/<name>/`, because the page loads the other
+files by relative path.
 
 ## Layout JSON
 

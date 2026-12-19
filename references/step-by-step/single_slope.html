@@ -4,36 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Single Slope</title>
-<style>
-/* colour code: the held input blue, the converter's own current, ramp, bits and result green, idle parts grey */
-:root{--sig:#1764c4;--fix:#0b8a5f;--mute:#7b8794;--ink:#111827;--ink-2:#475467;--rule:#d0d5dd}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-main{max-width:1180px;margin:0 auto;padding:40px 28px}
-.fig{border:1px solid var(--rule);border-radius:14px;padding:18px 20px;overflow-x:auto}
-.stage{min-width:900px}                               /* a narrower window scrolls, so the labels stay readable */
-.stage svg{display:block;width:100%;height:auto}
-
-/* controls above the figure: play, and a left and a right button around the clock number */
-.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:14px;min-width:900px;font-size:15px;font-weight:600;color:var(--ink-2)}
-.ctl button{font:inherit;font-weight:700;color:var(--ink-2);background:#fff;border:1px solid var(--rule);border-radius:10px;padding:8px 14px;min-width:76px;cursor:pointer}
-.ctl .nav{display:inline-flex;align-items:center;gap:10px}
-.ctl .step{display:inline-flex;align-items:center;justify-content:center;width:39px;min-width:0;height:39px;padding:0}
-.ctl .step:disabled{opacity:.35;cursor:default}
-.ctl .step svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
-.ctl output{min-width:2ch;font-variant-numeric:tabular-nums;color:var(--ink)}
-/* the input of the circuit, named beside the buttons, with its symbol in the colour of the input */
-.ctl .in{font-size:16px}
-.ctl .in b{font-weight:700;color:var(--sig)}
-.ctl .in sub{font-size:72%;line-height:0}
-:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
-
-svg text{font-family:inherit}
-.lab{font-size:16px;font-weight:700}
-.num{font-size:14px;font-weight:700}
-.axis{font-size:15px;font-weight:600}
-.big{font-size:27px;font-weight:800}
-</style>
+<link rel="stylesheet" href="steps.css">
 </head>
 <body>
 <main>
@@ -54,45 +25,22 @@ svg text{font-family:inherit}
 </main>
 
 <script src="single_slope.marks.js"></script>
+<script src="steps.js"></script>
 <script>
 'use strict';
 /* A circuit step by step. single_slope.marks.js defines CIR: for each state of the circuit the viewBox of its SVG and
    the points that this page draws on. It defines ZOOM with the same for the inside of the block Counter.
    single_slope.py writes it together with the SVGs, through tools/render.py.
-   The page shows the SVGs as they are and draws on a layer under them and on a layer over them.
+   steps.js shows the SVGs as they are and gives a layer under them and a layer over them, on which this page
+   draws. It also holds the colours C, the drawing helpers and the step buttons.
+   Colour code: the held input blue, the converter's own current, ramp, bits and result green, idle parts grey.
 
    The left and right buttons select a clock. The figure shows the circuit a quarter period after that clock edge, and the waveforms
    up to then. Time u runs in clock periods. The clock rises at every whole u, EN rises at u = 0.5 and the ramp gains
    one step per period, so the ramp passes the input of 12 steps at u = 12.5. No step falls on an event. */
-const NS = 'http://www.w3.org/2000/svg';
-const C = {sig: '#1764c4', fix: '#0b8a5f', mute: '#7b8794', ink2: '#475467', zoom: '#f0f3f7', rule: '#d0d5dd'};
 const fig = document.getElementById('single'), svg = fig.querySelector('.stage svg');
 
-function el(tag, attrs, parent, text) {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (text != null) e.textContent = text;
-  return parent.appendChild(e);
-}
-/* Text with subscripts: 'V_{IN}' sets IN as a subscript. */
-function txt(parent, x, y, s, cls, attrs) {
-  const t = el('text', Object.assign({x, y, class: cls}, attrs), parent);
-  let down = false;
-  s.split(/(_\{[^}]*\})/).forEach(part => {
-    if (!part) return;
-    const m = part.match(/^_\{(.*)\}$/);
-    if (m) { el('tspan', {dy: 4, 'font-size': '72%'}, t, m[1]); down = true; }
-    else { el('tspan', down ? {dy: -4} : {}, t, part); down = false; }
-  });
-  return t;
-}
-const poly = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
-const path = (parent, pts, attrs) => el('path', Object.assign({d: poly(pts), fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, attrs), parent);
-const line = (parent, x1, y1, x2, y2, attrs) => el('line', Object.assign({x1, y1, x2, y2, 'stroke-width': 1.5}, attrs), parent);
-const dot = (parent, x, y, r, colour) => el('circle', {cx: x, cy: y, r, fill: colour, stroke: '#fff', 'stroke-width': 2}, parent);
-
-/* The schematics: one picture per state at the same place, so nothing moves when the state changes.
-   P maps a point of a schematic, in pt, to the page. */
+/* The schematics: one picture per state at the same place. P maps a point of a schematic, in pt, to the page. */
 const S = 1.15, OX = -4.1, OY = 34.3;                  // scale of the schematics, page point of their origin
 const P = p => [OX + S * p[0], OY + S * p[1]];
 
@@ -111,14 +59,8 @@ const wedge = [[b0[0], b1[1]], [bx - WEDGE, ZT + 1], [bx + WEDGE, ZT + 1], [b1[0
 el('path', {d: poly(wedge) + 'Z', fill: C.zoom}, back);
 path(back, wedge.slice(0, 2), {stroke: C.rule, 'stroke-width': 1.5});
 path(back, wedge.slice(2), {stroke: C.rule, 'stroke-width': 1.5});
-
-const under = el('g', {}, svg), pics = {};
-for (const name in CIR) {
-  const [x, y, w, h] = CIR[name].viewBox;
-  pics[name] = el('image', {href: name + '.svg', x: OX + S * x, y: OY + S * y, width: S * w, height: S * h}, svg);
-}
 el('image', {href: ZOOM.name + '.svg', x: ZL + ZPAD, y: ZT + ZPAD, width: S * ZV[2], height: S * ZV[3]}, svg);
-const over = el('g', {}, svg);
+const {under, over, show} = pictures(svg, CIR, P);
 
 /* The waveforms: time u from U0 at the page point X0, voltage in steps above the 0 V line YB. */
 const N = 16, IN = 12, RISE = .5, U0 = -2.5;           // clocks, input in steps, the moment EN rises, start of the time axis
@@ -131,9 +73,7 @@ const lane = (y, name, colour) => txt(over, X0 - 8, y, name, 'lab', {'text-ancho
 /* Draws clock s. The whole figure follows from s, so any clock can be opened directly. */
 function draw(s) {
   const now = s + .25, en = now > RISE, v = Math.max(0, now - RISE), stop = v > IN, count = Math.min(s, IN);
-  const state = en ? 'single_slope_count' : 'single_slope_reset', m = CIR[state].marks;
-  under.textContent = over.textContent = '';
-  for (const name in pics) pics[name].setAttribute('visibility', name === state ? 'visible' : 'hidden');
+  const m = show(en ? 'single_slope_count' : 'single_slope_reset');   // the picture of this state alone, and its marks
 
   // on the circuit: the path of the reference current under it, the logic level of the comparator output and the count over it
   el('path', {d: poly((en ? m.ref : m.rst).map(P)), fill: 'none', stroke: C.fix, 'stroke-width': 15 * S, 'stroke-opacity': .25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, under);
@@ -190,22 +130,8 @@ function draw(s) {
   txt(over, X(N + .5), YD + 26, 'Time', 'axis', {'text-anchor': 'end', fill: C.ink2});
 }
 
-/* The Play button and the left and right buttons. Play shows one step every 700 ms and rests on the last one before it
-   starts again. The left button goes one clock back and the right button one clock on, and either one stops Play.
-   The clock number is written with two digits, so the buttons keep their place.
-   The hash #single-7 opens clock 7, which is how a preview of one step is taken. */
-(function stepper(n, ms) {
-  const btn = fig.querySelector('button'), [prev, next] = fig.querySelectorAll('.step'), out = fig.querySelector('output');
-  let s = 0, t = 0, on = false;
-  const set = k => { s = Math.max(0, Math.min(n, k)); out.textContent = String(s).padStart(2, '0'); prev.disabled = s === 0; next.disabled = s === n; draw(s); };
-  const run = () => { t = setTimeout(() => { set((s + 1) % (n + 1)); run(); }, s === n ? 2200 : ms); };
-  const play = k => { on = k; clearTimeout(t); btn.textContent = k ? 'Pause' : 'Play'; if (k) run(); };
-  btn.addEventListener('click', () => play(!on));
-  prev.addEventListener('click', () => { play(false); set(s - 1); });
-  next.addEventListener('click', () => { play(false); set(s + 1); });
-  const h = new RegExp('^#' + fig.id + '-(\\d+)$').exec(location.hash);
-  set(h ? +h[1] : 0);
-})(N, 700);
+/* The buttons step through the clocks 0 to N, and Play shows one every 700 ms. The hash #single-7 opens clock 7. */
+stepper(fig, N, 700, draw);
 </script>
 </body>
 </html>

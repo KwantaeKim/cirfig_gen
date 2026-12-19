@@ -223,9 +223,15 @@ below is one method that worked well. Use it when it suits the slide, not as a r
 
 A circuit that works in phases, such as reset, integrate and count, can be explained on an
 HTML page where a left and a right button step through time.
-`references/step-by-step/single_slope.html` is the reference. Open it in a browser and press
-the buttons. Use this pattern when the user asks for a step-by-step or temporal explanation
-of a circuit on a page.
+`references/step-by-step/` holds the reference pages. Open them in a browser and press the
+buttons. Use this pattern when the user asks for a step-by-step or temporal explanation of a
+circuit on a page.
+
+| Page                | What it shows |
+|---------------------|---------------|
+| `single_slope.html` | Two states, and a zoom-in figure of the block Counter |
+| `dual_slope.html`   | Three states, with the branch that rests in grey |
+| `triple_slope.html` | Four states over four conversions, with the parts that rest in grey, and a chart that keeps the result of every conversion |
 
 - One schematic per state of the circuit. The states differ only in the symbols that a phase
   changes, such as a Switch against a Switch Closed. One function in the layout script builds
@@ -240,17 +246,32 @@ of a circuit on a page.
 - A block stays a block in the circuit. When the page also explains the inside of a block, the
   inside is a schematic of its own in a zoom-in figure under the circuit: a frame centred on
   the block and joined to it by a wedge, with the wedge and the frame in one light fill. The
-  wedge and the frame are drawn half transparent, so the zoom-in area stays lighter than the
-  circuit. The block keeps its white fill. The reference shows its counter in this way.
+  wedge and the frame are drawn at 80 % opacity, so the zoom-in area is clearly visible and
+  stays lighter than the circuit. The block keeps its white fill. `single_slope.html` shows
+  its counter in this way.
+- A part that rests is grey: a branch whose switch is open, with its source, its names and its
+  wires, and an open switch in a bridge. The layout script writes a mark `rest` for each
+  state, with a box around each part that rests in it. A box ends on the edge of a junction
+  dot, so the dot and the working wires stay outside. The page shows the picture of the state
+  twice: at full strength outside the boxes, and at 28 % inside them, which turns its black
+  into the grey `#b8b8b8`. Each of the two areas is a clip path that holds one path, and the
+  boxes of a state do not overlap. Do not use a mask for it, because Safari leaves out thin
+  vertical lines of a picture that is shown through a mask. `dual_slope.html` and
+  `triple_slope.html` do this.
+- The input of the circuit has one colour everywhere. A label beside the buttons names it,
+  such as Voltage Input V<sub>IN</sub>, and its name in the circuit has the same colour
+  while its branch works. The layout script writes a mark `tag` with a box around that
+  label. The page lays a box in the colour over it with the blend mode screen, which turns
+  the black of the label into the colour and leaves white as it is.
 - A left and a right button select the step, and the label between them names what a step
   is, such as Clock. The step number is written with two digits, such as Clock 01, so the
   buttons keep their place when the number grows. A Play button runs through the steps. The
   whole figure is drawn from the step number, so any step can be opened directly.
 - The waveforms stand beside the circuit and are drawn only up to the selected moment. Each
   trace carries the name that its node or terminal has in the schematic.
-- No step falls on an event. In the reference the clock rises at every whole period, EN and
-  the crossing fall on half periods, and each step shows the circuit a quarter period after
-  its clock edge.
+- No step falls on an event. In `single_slope.html` the clock rises at every whole period, EN
+  and the crossing fall on half periods, and each step shows the circuit a quarter period
+  after its clock edge.
 - The relation that decides what happens next is written near the graph as an inequality,
   such as V_RAMP < V_IN. The event that ends a phase gets a dot and a dotted guide.
 - The figure rules of `CLAUDE.md` hold on the page: labels of one to three words, no

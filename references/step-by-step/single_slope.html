@@ -22,6 +22,10 @@ main{max-width:1180px;margin:0 auto;padding:40px 28px}
 .ctl .step:disabled{opacity:.35;cursor:default}
 .ctl .step svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 .ctl output{min-width:2ch;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* the input of the circuit, named beside the buttons, with its symbol in the colour of the input */
+.ctl .in{font-size:16px}
+.ctl .in b{font-weight:700;color:var(--sig)}
+.ctl .in sub{font-size:72%;line-height:0}
 :focus-visible{outline:3px solid var(--sig);outline-offset:2px}
 
 svg text{font-family:inherit}
@@ -41,6 +45,7 @@ svg text{font-family:inherit}
       <span>Clock <output>00</output></span>
       <button type="button" class="step" aria-label="Next Clock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v11L12 8z"/></svg></button>
     </span>
+    <span class="in">Voltage Input <b>V<sub>IN</sub></b></span>
   </div>
   <div class="stage">
     <svg viewBox="0 0 1100 476" role="img" aria-label="A single-slope converter, clock by clock. A left and a right button select a clock from 0 to 16, and a Play button steps through the clocks. The circuit is on the left: a reference current I_REF charges a capacitor C_RAMP, a reset switch across the capacitor is closed while EN is low, a comparator compares the capacitor voltage V_RAMP with the held input voltage V_IN, and a counter with the inputs CLK and EN counts the clock while EN and the comparator output are high. The waveforms up to the selected clock are on the right: V_IN, V_RAMP, EN, CLK and the count D_OUT. At clock 0 EN is low, the switch is closed, the reference current flows through the switch to ground, V_RAMP is zero and D_OUT is 0. Then EN goes high, the switch opens, the reference current charges the capacitor, and V_RAMP rises with the slope I_REF divided by C_RAMP, one step in every clock period. While V_RAMP is below V_IN the comparator output is 1 and every clock edge adds one to D_OUT. In this example V_IN is 12 steps. After clock 12 V_RAMP passes V_IN, the comparator output changes to 0, and D_OUT stays at 12 while the ramp keeps rising until clock 16. A zoom-in figure under the circuit, joined to the counter by a wedge, shows the inside of the counter. An AND gate passes CLK while the comparator output CMP is high. The gated clock drives a ripple counter of four flip-flops. Each flip-flop feeds its inverted output back to its data input, so it changes at every rising edge of its clock, and its inverted output is the clock of the next flip-flop. The outputs D_0 to D_3 have the weights 1, 2, 4 and 8, and all four flip-flops are cleared while EN is low. A flip-flop that holds a 1 is filled, and the weights of the filled flip-flops add up to D_OUT, so at the end the flip-flops with the weights 4 and 8 are filled."></svg>
@@ -100,7 +105,7 @@ const [b0, b1] = CIR.single_slope_count.marks.cnt.map(P), bx = (b0[0] + b1[0]) /
 const ZL = Math.max(6, bx - ZW / 2);
 const PZ = p => [ZL + ZPAD + S * (p[0] - ZV[0]), ZT + ZPAD + S * (p[1] - ZV[1])];
 const ZB = PZ(ZOOM.marks.sum[0])[1] + 34;              // bottom of the frame, under the weights
-const back = el('g', {opacity: .5}, svg);              // half transparent, so that the zoom-in area stays lighter than the circuit
+const back = el('g', {opacity: .8}, svg);              // at 80 % opacity, so that the zoom-in area is clearly visible and stays lighter than the circuit
 el('rect', {x: ZL, y: ZT, width: ZW, height: ZB - ZT, rx: 12, fill: C.zoom, stroke: C.rule, 'stroke-width': 1.5}, back);
 const wedge = [[b0[0], b1[1]], [bx - WEDGE, ZT + 1], [bx + WEDGE, ZT + 1], [b1[0], b1[1]]];
 el('path', {d: poly(wedge) + 'Z', fill: C.zoom}, back);
@@ -114,6 +119,15 @@ for (const name in CIR) {
 }
 el('image', {href: ZOOM.name + '.svg', x: ZL + ZPAD, y: ZT + ZPAD, width: S * ZV[2], height: S * ZV[3]}, svg);
 const over = el('g', {}, svg);
+
+/* Shows a label of the picture in a colour. box holds two corners around the label, as the mark tag gives them.
+   A box in the colour lies over the label with the blend mode screen, which turns black into the colour and leaves
+   white as it is. A white box under the picture gives the blend mode a white ground in every browser. */
+function tint(box, colour) {
+  const a = P(box[0]), b = P(box[1]), r = {x: a[0], y: a[1], width: b[0] - a[0], height: b[1] - a[1]};
+  el('rect', Object.assign({fill: '#fff'}, r), under);
+  el('rect', Object.assign({fill: colour, style: 'mix-blend-mode:screen'}, r), over);
+}
 
 /* The waveforms: time u from U0 at the page point X0, voltage in steps above the 0 V line YB. */
 const N = 16, IN = 12, RISE = .5, U0 = -2.5;           // clocks, input in steps, the moment EN rises, start of the time axis
@@ -129,6 +143,7 @@ function draw(s) {
   const state = en ? 'single_slope_count' : 'single_slope_reset', m = CIR[state].marks;
   under.textContent = over.textContent = '';
   for (const name in pics) pics[name].setAttribute('visibility', name === state ? 'visible' : 'hidden');
+  tint(m.tag, C.sig);                                  // the name of the input in the colour of the input
 
   // on the circuit: the path of the reference current under it, the logic level of the comparator output and the count over it
   el('path', {d: poly((en ? m.ref : m.rst).map(P)), fill: 'none', stroke: C.fix, 'stroke-width': 15 * S, 'stroke-opacity': .25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, under);

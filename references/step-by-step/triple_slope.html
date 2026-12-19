@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triple Slope</title>
+<style>
+/* colour code: the input current and its phase blue, the converter's own currents, phases and results green, the residue and the error red, idle parts grey */
+:root{--bad:#d92d20;--sig:#1764c4;--fix:#0b8a5f;--mute:#7b8794;--ink:#111827;--ink-2:#475467;--rule:#d0d5dd}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:40px 28px}
+.fig{border:1px solid var(--rule);border-radius:14px;padding:18px 20px;overflow-x:auto}
+.stage{min-width:900px}                               /* a narrower window scrolls, so the labels stay readable */
+.stage svg{display:block;width:100%;height:auto}
+
+/* controls above the figure: play, and a left and a right button around the clock number */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:14px;min-width:900px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.ctl button{font:inherit;font-weight:700;color:var(--ink-2);background:#fff;border:1px solid var(--rule);border-radius:10px;padding:8px 14px;min-width:76px;cursor:pointer}
+.ctl .nav{display:inline-flex;align-items:center;gap:10px}
+.ctl .step{display:inline-flex;align-items:center;justify-content:center;width:39px;min-width:0;height:39px;padding:0}
+.ctl .step:disabled{opacity:.35;cursor:default}
+.ctl .step svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.ctl output{min-width:2ch;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* the input of the circuit, named beside the buttons, with its symbol in the colour of the input */
+.ctl .in{font-size:16px}
+.ctl .in b{font-weight:700;color:var(--sig)}
+.ctl .in sub{font-size:72%;line-height:0}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+
+svg text{font-family:inherit}
+.cap{font-size:19px;font-weight:700}
+.lab{font-size:16px;font-weight:700}
+.num{font-size:14px;font-weight:700}
+.axis{font-size:15px;font-weight:600;fill:var(--ink-2)}
+.big{font-size:27px;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<div class="fig" id="triple">
+  <div class="ctl">
+    <button type="button">Play</button>
+    <span class="nav">
+      <button type="button" class="step" aria-label="Previous Clock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5v11L4 8z"/></svg></button>
+      <span>Clock <output>00</output></span>
+      <button type="button" class="step" aria-label="Next Clock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v11L12 8z"/></svg></button>
+    </span>
+    <span class="in">Current Input <b>I<sub>IN</sub></b></span>
+  </div>
+  <div class="stage">
+    <svg viewBox="0 0 1100 508" role="img" aria-label="A triple-slope converter, clock by clock, over four conversions. A left and a right button select a clock from 0 to 46, and a Play button steps through the clocks. The circuit is on the upper left. It is the dual-slope converter with two changes. There are two reference currents, a coarse one, I_REFC, behind the switch P2 and a fine one, I_REFF, behind the switch P3. The capacitor C_INT stands in a bridge of four switches between the node V_INT and V_REF, and P3 turns it around. No switch resets the capacitor. A comparator compares V_INT with V_REF, and a counter with the inputs CLK, P2 and P3 forms D_OUT. The two reference branches, the input branch and each of the four bridge switches are drawn in grey while their switch is open. The waveforms of one conversion up to the selected clock are on the right: V_INT against V_REF, P1, P2, P3, CLK and what each counted clock edge does to D_OUT. A chart under the circuit, with the caption Noise Shaping, Delta-Sigma Modulation, shows, for every finished conversion, the error that it left on the capacitor and its result. The input is 12.25 steps. Clocks 0 to 11 show conversion 1. At clock 0 the switches P1, P2 and P3 are open and V_INT lies at V_REF. From clock 1 to 4 P1 is high. The input current flows out of the capacitor, and V_INT falls to 12.25 steps below V_REF. From clock 5 P2 is high. The coarse current flows into the capacitor, V_INT rises by 8 steps in every clock period, and every clock edge adds 8 to D_OUT. P2 stays high for whole clock periods. After two periods V_INT lies 3.75 steps above V_REF and D_OUT is 16. This overshoot is the residue of the coarse count. Then P3 goes high. The bridge turns the capacitor around, so V_INT lies 3.75 steps below V_REF, and the fine current flows into the capacitor from its other side. V_INT rises by one step in every clock period, and every clock edge takes 1 from D_OUT. P3 also stays high for whole clock periods. After four periods V_INT lies 0.25 steps above V_REF, P3 goes low, and D_OUT is 12, which is 8 times 2 minus 4. The bridge turns the capacitor back, so the 0.25 steps lie below V_REF. This is the error of conversion 1, and it stays on the capacitor. Every later conversion starts from the error of the one before. Conversion 2, clocks 12 to 23, reaches 12.25 plus 0.25 steps, counts 12 and leaves 0.5 steps. Conversion 3, clocks 24 to 35, reaches 12.25 plus 0.5 steps, counts 12 and leaves 0.75 steps. Conversion 4, clocks 36 to 46, reaches 12.25 plus 0.75 steps, which is 13 steps. It needs three fine periods where the others need four, counts 13 and leaves no error. The mean of 12, 12, 12 and 13 is 12.25, which is the input. The illustration uses a ratio of 8 between the reference currents."></svg>
+  </div>
+</div>
+</main>
+
+<script src="triple_slope.marks.js"></script>
+<script>
+'use strict';
+/* A circuit step by step over several conversions, with the parts that rest in grey and a chart that keeps the result
+   of every conversion. triple_slope.marks.js defines CIR: for each state of the circuit the viewBox of its SVG, the
+   points that this page draws on, and the boxes around the parts that rest. triple_slope.py writes it together with
+   the SVGs, through tools/render.py.
+   The page shows the SVGs as they are and draws on a layer under them and on a layer over them.
+
+   The dual-slope converter with a coarse and a fine reference current. The coarse current counts in large steps and
+   stays on for whole clock periods, so the capacitor voltage ends above V_REF. This overshoot is the residue. P3 turns
+   the capacitor around, which mirrors the residue to below V_REF, and the fine current counts it in small steps.
+   D_OUT is the ratio times the coarse count minus the fine count. The fine current also stays on for whole clock
+   periods, so the fine count ends up to one step above V_REF. This is the error of the conversion. No switch resets
+   the capacitor. When P3 goes low the bridge turns the capacitor back, the error lies below V_REF, and the next
+   conversion starts from it. The error of one conversion is added to the input of the next, which is first-order
+   noise shaping: the errors add up on the capacitor until they are worth one count.
+   Illustration: the input is 12.25 steps and the ratio of the references is 8. Conversions 1, 2 and 3 count
+   8 x 2 - 4 = 12 and leave 0.25, 0.5 and 0.75 steps. Conversion 4 starts 0.75 steps below V_REF, reaches 13 steps
+   and counts 8 x 2 - 3 = 13. The mean of the four counts is the input.
+
+   The left and right buttons select a clock. The figure shows the circuit a quarter period after that clock edge, and the
+   waveforms of the conversion of that clock up to then. Time u runs in clock periods from the start of the conversion.
+   The clock rises at every whole u, and P1, P2 and P3 change on half periods. No step falls on an event. */
+const NS = 'http://www.w3.org/2000/svg';
+const C = {bad: '#d92d20', sig: '#1764c4', fix: '#0b8a5f', mute: '#7b8794', ink: '#111827', ink2: '#475467'};
+const fig = document.getElementById('triple'), svg = fig.querySelector('.stage svg');
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return parent.appendChild(e);
+}
+/* Text with subscripts: 'V_{IN}' sets IN as a subscript. */
+function txt(parent, x, y, s, cls, attrs) {
+  const t = el('text', Object.assign({x, y, class: cls}, attrs), parent);
+  let down = false;
+  s.split(/(_\{[^}]*\})/).forEach(part => {
+    if (!part) return;
+    const m = part.match(/^_\{(.*)\}$/);
+    if (m) { el('tspan', {dy: 4, 'font-size': '72%'}, t, m[1]); down = true; }
+    else { el('tspan', down ? {dy: -4} : {}, t, part); down = false; }
+  });
+  return t;
+}
+const poly = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+const path = (parent, pts, attrs) => el('path', Object.assign({d: poly(pts), fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, attrs), parent);
+const line = (parent, x1, y1, x2, y2, attrs) => el('line', Object.assign({x1, y1, x2, y2, 'stroke-width': 1.5}, attrs), parent);
+const dot = (parent, x, y, r, colour) => el('circle', {cx: x, cy: y, r, fill: colour, stroke: '#fff', 'stroke-width': 2}, parent);
+
+/* The schematics: one picture per state at the same place, so nothing moves when the state changes.
+   P maps a point of a schematic, in pt, to the page. */
+const HT = 508, S = 1.15, VB = CIR.triple_slope_idle.viewBox;   // height of the figure, scale of the schematics, their viewBox
+const OX = 8 - S * VB[0], OY = 20 - S * VB[1];                   // page point of their origin: the circuit in the upper left corner
+const P = p => [OX + S * p[0], OY + S * p[1]];
+
+/* A part that rests in a state is grey. The mark rest of the state holds a box around each such part, as two
+   corners. The picture of the state is shown twice: at full strength outside the boxes, and at 28 % inside them,
+   which turns its black into the grey #b8b8b8. The SVG itself stays as the renderer wrote it.
+   Each of the two areas is a clip path that holds one path. The area outside the boxes is the frame of the picture
+   and the boxes with the even-odd rule, so the boxes of a state must not overlap. Do not use a mask for it: Safari
+   leaves out thin vertical lines of a picture that is shown through a mask. */
+const defs = el('defs', {}, svg), under = el('g', {}, svg), pics = {};
+for (const name in CIR) {
+  const [x, y, w, h] = CIR[name].viewBox, rest = CIR[name].marks.rest;
+  const frame = {x: OX + S * x, y: OY + S * y, width: S * w, height: S * h}, at = Object.assign({href: name + '.svg'}, frame);
+  const corners = (a, b) => `M${a[0]} ${a[1]}H${b[0]}V${b[1]}H${a[0]}z`;   // a box as a closed part of a path
+  let boxes = '';
+  for (let k = 0; k < rest.length; k += 2) boxes += corners(P(rest[k]), P(rest[k + 1]));
+  const all = corners([frame.x, frame.y], [frame.x + frame.width, frame.y + frame.height]);
+  el('path', {d: all + boxes, 'clip-rule': 'evenodd'}, el('clipPath', {id: name + '-work'}, defs));
+  el('path', {d: boxes}, el('clipPath', {id: name + '-rest'}, defs));
+  pics[name] = el('g', {}, svg);
+  el('image', Object.assign({'clip-path': `url(#${name}-work)`}, at), pics[name]);
+  el('image', Object.assign({'clip-path': `url(#${name}-rest)`, opacity: .28}, at), pics[name]);
+}
+const over = el('g', {}, svg);
+
+/* Shows a label of the picture in a colour. box holds two corners around the label, as the mark tag gives them.
+   A box in the colour lies over the label with the blend mode screen, which turns black into the colour and leaves
+   white as it is. A white box under the picture gives the blend mode a white ground in every browser. */
+function tint(box, colour) {
+  const a = P(box[0]), b = P(box[1]), r = {x: a[0], y: a[1], width: b[0] - a[0], height: b[1] - a[1]};
+  el('rect', Object.assign({fill: '#fff'}, r), under);
+  el('rect', Object.assign({fill: colour, style: 'mix-blend-mode:screen'}, r), over);
+}
+
+/* Four conversions with no reset between them. Each one starts from the error that the one before left on the
+   capacitor. All levels are in steps. */
+const PER = 12, T1 = 4, K = 3.0625, R = 8, ON = .5;    // clocks of a conversion, clocks of P1, input current / I_REFF, I_REFC / I_REFF, the moment P1 rises
+const OFF = ON + T1, IN = K * T1, FIRST = Math.ceil(OFF);   // the moment P1 falls and P2 rises, steps of the input, the first counted clock edge
+const conv = [];
+for (let k = 0, e = 0; k < 4; k++) {
+  const top = e + IN, nc = Math.ceil(top / R), res = R * nc - top, nf = Math.ceil(res), err = nf - res;   // lowest level of V_INT, coarse clocks, residue, fine clocks, error
+  conv.push({e, top, nc, res, nf, err, sw: OFF + nc, end: OFF + nc + nf, d: R * nc - nf});              // sw is the moment P2 falls and P3 rises, end the moment P3 falls, d the result
+  e = err;
+}
+const last = conv.length - 1, N = last * PER + Math.ceil(conv[last].end), mean = conv.reduce((a, c) => a + c.d, 0) / conv.length;
+
+/* The waveforms: time u from U0 at the page point X0, V_INT in steps below the V_REF line YV. */
+const U0 = -1.5, X0 = 720, PXT = 25, YV = 106, PXU = 14;   // start and left end of the time axis, px per clock, V_REF line, px per step
+const YB = YV + Math.max(...conv.map(c => c.top)) * PXU, L1 = YB + 36, L2 = L1 + 32, L3 = L2 + 32, CL = L3 + 32, YD = CL + 24;   // lowest level of V_INT, low levels of P1, P2, P3 and CLK, baseline of the count
+const X = u => X0 + (u - U0) * PXT, Y = v => YV + PXU * v;
+const tr = (pts, attrs) => path(over, pts.map(([u, y]) => [X(u), y]), Object.assign({'stroke-linejoin': 'miter', 'stroke-linecap': 'butt'}, attrs));
+const lane = (y, name, colour) => txt(over, X0 - 8, y, name, 'lab', {'text-anchor': 'end', fill: colour});
+const dotted = {'stroke-dasharray': '2 5', 'stroke-width': 2, 'stroke-linecap': 'round'};
+/* The chart under the circuit: right edge of the row names, zero line of the error, px per step of error, right
+   edge of the mean, centre of a column. */
+const CN = 135, CB = HT - 74, EH = 40, CR = 620, CX = i => CN + 45 + 80 * i;
+
+/* Draws clock s. The whole figure follows from s, so any clock can be opened directly. */
+function draw(s) {
+  const k = Math.min(last, Math.floor(s / PER)), c = conv[k], j = s - k * PER, now = j + .25;   // the conversion of this clock, and the clock and the moment within it
+  const {e, top, nc, res, nf, err, sw: SW, end: END} = c;
+  const V = u => u < ON ? e : u < OFF ? e + K * (u - ON) : u < SW ? top - R * (u - OFF) : u < END ? res - (u - SW) : err;   // steps by which V_INT lies below V_REF
+  const p1 = now > ON && now < OFF, p2 = now > OFF && now < SW, p3 = now > SW && now < END, v = V(now);
+  const n = Math.max(0, Math.min(nc + nf, j - FIRST + 1)), count = R * Math.min(nc, n) - Math.max(0, n - nc);
+  const held = p1 || p2 || p3 ? '' : v > 0 ? C.bad : '';   // red while the capacitor only holds an error
+  const ended = k + (now > END ? 1 : 0);                   // conversions that have ended
+  const state = 'triple_slope_' + (p1 ? 'input' : p2 ? 'coarse' : p3 ? 'fine' : 'idle'), m = CIR[state].marks;
+  under.textContent = over.textContent = '';
+  for (const name in pics) pics[name].setAttribute('visibility', name === state ? 'visible' : 'hidden');
+  if (p1) tint(m.tag, C.sig);                          // the name of the input in the colour of the input, while its branch works
+
+  // on the circuit: the path of the current through the capacitor under it, the logic level of the comparator output and
+  // the count over it. The counter shows the result of the conversion before until P1 starts the next one.
+  if (p1 || p2 || p3) el('path', {d: poly((p1 ? m.inp : p2 ? m.crs : m.fin).map(P)), fill: 'none', stroke: p1 ? C.sig : C.fix, 'stroke-width': 15 * S, 'stroke-opacity': .25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, under);
+  const q = P(m.cmp[0]), d = P(m.out[0]);
+  txt(over, q[0], q[1] - 9, v > 0 ? '1' : '0', 'lab', {'text-anchor': 'middle', fill: v > 0 ? C.fix : C.ink2});
+  txt(over, d[0] + 8, d[1] + 10, '= ' + (k > 0 && now < ON ? conv[k - 1].d : count), 'big', {fill: C.fix});
+
+  // across the conversions: the error that each one left on the capacitor, and its result. The errors add up until
+  // they are worth one count, and the mean of the results is the input. The capacitor is the integrator and the counted
+  // reference charge is the feedback of a first-order ΔΣ loop, which the caption names.
+  line(over, CX(0) - 34, CB, CX(last) + 34, CB, {stroke: C.mute});
+  const row = txt(over, CN, CB - 6, 'Error On C_{INT}', 'lab', {'text-anchor': 'end', fill: C.bad});
+  txt(over, CN - row.getBBox().width, CB - 62, 'Noise Shaping · ΔΣ Modulation', 'cap');   // the caption starts where the row names start
+  txt(over, CN, CB + 30, 'D_{OUT}', 'lab', {'text-anchor': 'end', fill: C.fix});
+  txt(over, CN, CB + 58, 'Conversion', 'axis', {'text-anchor': 'end'});
+  conv.forEach((o, i) => {
+    txt(over, CX(i), CB + 58, String(i + 1), i === k ? 'lab' : 'axis', Object.assign({'text-anchor': 'middle'}, i === k ? {fill: C.ink} : {}));
+    if (i >= ended) return;
+    if (o.err > 0) el('rect', {x: CX(i) - 18, y: CB - o.err * EH, width: 36, height: o.err * EH, fill: C.bad}, over);
+    txt(over, CX(i), CB - o.err * EH - 6, String(o.err), 'num', {'text-anchor': 'middle', fill: C.bad});
+    txt(over, CX(i), CB + 30, String(o.d), 'cap', {'text-anchor': 'middle', fill: C.fix});
+  });
+  txt(over, CR, CB - 6, `Input ${IN} Steps`, 'lab', {'text-anchor': 'end', fill: C.sig});
+  if (ended > last) {
+    // the mean of the four results, as large as the count beside D_OUT
+    const b = txt(over, CR, CB + 32, String(mean), 'big', {fill: C.fix, 'text-anchor': 'end'});
+    txt(over, CR - b.getBBox().width - 12, CB + 32, 'Mean', 'lab', {fill: C.fix, 'text-anchor': 'end'});
+  }
+
+  // the comparator inputs against each other, in the colour of the phase, and in red while V_INT lies above V_REF or holds an error
+  const end = X(PER + .5);
+  txt(over, X0 + 2, YV - 76, `V_{INT} ${v > 0 ? '<' : v < 0 ? '>' : '='} V_{REF}`, 'lab', {fill: v < 0 ? C.bad : p1 ? C.sig : p2 || p3 ? C.fix : held || C.ink2});
+  line(over, X0, YV, end, YV, {stroke: C.mute, 'stroke-dasharray': '6 5'});
+  lane(YV + 5, 'V_{REF}', C.ink2);
+  txt(over, X0 + 4, Y(e) + 24, 'V_{INT}', 'lab', {fill: C.ink2});
+  if (e > 0) txt(over, X0 + 4, YV - 8, 'Error', 'lab', {fill: C.bad});   // what the conversion before left on the capacitor
+  if (now > SW) {
+    // the residue above V_REF, and the turn of the capacitor that mirrors it to below V_REF
+    line(over, X(SW), Y(-res), X(SW), Y(res), Object.assign({stroke: C.mute}, dotted));
+    line(over, X(SW), YV, X(SW), Y(-res), {stroke: C.bad, 'stroke-width': 5});
+    txt(over, X(SW) + 9, Y(-res) + 12, 'Residue', 'lab', {fill: C.bad});
+    txt(over, X(SW) + 9, YV - 8, 'Swap', 'lab', {fill: C.ink2});
+  }
+  // the capacitor voltage: down with the input current, steeply up with the coarse current, and slowly up with the fine current.
+  // Before P1 and after P3 it holds the error, which lies below V_REF once the bridge has turned the capacitor back.
+  const ramp = (pts, colour) => {
+    if (now <= pts[0][0]) return;
+    const drawn = now >= pts[pts.length - 1][0] ? pts : pts.filter(p => p[0] < now).concat([[now, v]]);
+    tr(drawn.map(([u, w]) => [u, Y(w)]), {stroke: colour, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+  };
+  ramp([[U0, e], [ON, e]], e > 0 ? C.bad : C.sig);
+  ramp([[ON, e], [OFF, top]], C.sig);
+  ramp([[OFF, top], [SW, -res]], C.fix);
+  ramp([[SW, res], [END, -err]], C.fix);
+  ramp([[END, err], [PER + .5, err]], err > 0 ? C.bad : C.fix);
+  if (now > OFF) {
+    // the lowest level of V_INT: the input, plus the error that the conversion before left on the capacitor
+    const t = txt(over, X(OFF) - 12, Y(top) + 4, '', 'lab', {'text-anchor': 'end'});
+    el('tspan', {fill: C.sig}, t, e > 0 ? IN + ' + ' : IN + ' Steps');
+    if (e > 0) el('tspan', {fill: C.bad}, t, String(e));
+  }
+  const slope = (pts, colour, label, x, y, anchor) => {
+    // the slope of a ramp as a triangle beside it
+    tr(pts.map(([u, w]) => [u, Y(w)]), {stroke: colour, 'stroke-width': 2, 'stroke-linejoin': 'round'});
+    txt(over, x, y, label, 'lab', {fill: colour, 'text-anchor': anchor});
+  };
+  if (k === 0) {
+    // the three slopes are named in the first conversion
+    if (j >= 4) slope([[2.5, V(2.5)], [2.5, V(3.5)], [3.5, V(3.5)]], C.sig, 'I_{IN} / C_{INT}', X(2.5) - 10, Y((V(2.5) + V(3.5)) / 2) + 6, 'end');
+    if (j >= 6) slope([[4.75, V(4.75)], [5.25, V(4.75)], [5.25, V(5.25)]], C.fix, 'I_{REFC} / C_{INT}', X(5.25) + 13, Y((V(4.75) + V(5.25)) / 2) + 6, 'start');
+    if (j >= 10) slope([[7, V(7)], [9.5, V(7)], [9.5, V(9.5)]], C.fix, 'I_{REFF} / C_{INT}', X(9.5) + 15, Y(V(7)) + 20, 'end');   // clear of the swap line and of the dotted guide at the end
+  }
+  if (now > END) {
+    // the comparator no longer sees V_INT below V_REF, and P3 goes low: a dot and a dotted guide
+    line(over, X(END), Y(-err), X(END), L3 - 14, Object.assign({stroke: C.fix}, dotted));
+    dot(over, X(END), Y(-err), 7, C.fix);
+    if (err > 0) txt(over, X(END) + 6, Y(err) + 24, 'Error', 'lab', {fill: C.bad});
+  }
+  dot(over, X(now), Y(v), 6, p1 ? C.sig : p2 || p3 ? C.fix : held || (now > OFF ? C.fix : C.sig));
+
+  // P1, P2 and P3: a logic trace with its low level at yl, high from u = a to u = b
+  const logic = (yl, a, b, colour) => tr([[U0, yl]].concat(now > a ? [[a, yl], [a, yl - 14]] : [], now > b ? [[b, yl - 14], [b, yl]] : [],
+    [[now, now > a && now <= b ? yl - 14 : yl]]), {stroke: colour, 'stroke-width': 2.5});
+  logic(L1, ON, OFF, C.sig);
+  lane(L1, 'P1', C.sig);
+  logic(L2, OFF, SW, C.fix);
+  lane(L2, 'P2', C.fix);
+  logic(L3, SW, END, C.fix);
+  lane(L3, 'P3', C.fix);
+  // the clock, with every counted edge in green and what it does to D_OUT below it
+  const clk = [[U0, CL]];
+  for (let i = Math.ceil(U0); i <= j; i++) clk.push([i, CL], [i, CL - 14], [Math.min(i + .5, now), CL - 14], [Math.min(i + .5, now), CL]);
+  clk.pop();                                           // the clock is high at this moment
+  tr(clk, {stroke: C.mute, 'stroke-width': 2});
+  lane(CL, 'CLK', C.ink2);
+  Array(nc).fill('+' + R).concat(Array(nf).fill('−1')).slice(0, n).forEach((change, i) => {
+    const u = FIRST + i;
+    line(over, X(u), CL, X(u), CL - 14, {stroke: C.fix, 'stroke-width': 3.5, 'stroke-linecap': 'round'});
+    txt(over, X(u), YD, change, 'num', {'text-anchor': 'middle', fill: C.fix});
+  });
+  // the result of a conversion one clock after its end, and the result of the conversion before at the same moment of its own time
+  const sum = (u, value) => txt(over, X(u), YD, '= ' + value, 'lab', {'text-anchor': 'middle', fill: C.fix});
+  if (k > 0) sum(conv[k - 1].end + 1 - PER, conv[k - 1].d);
+  if (now > END) sum(END + 1, c.d);
+  lane(YD, 'D_{OUT}', C.fix);
+  txt(over, X0, YD + 26, 'Conversion ' + (k + 1), 'axis');
+  txt(over, end, YD + 26, 'Time', 'axis', {'text-anchor': 'end'});
+}
+
+/* The Play button and the left and right buttons. Play shows one step every 700 ms and rests on the last one before it
+   starts again. The left button goes one clock back and the right button one clock on, and either one stops Play.
+   The clock number is written with two digits, so the buttons keep their place.
+   The hash #triple-7 opens clock 7, which is how a preview of one step is taken. */
+(function stepper(n, ms) {
+  const btn = fig.querySelector('button'), [prev, next] = fig.querySelectorAll('.step'), out = fig.querySelector('output');
+  let s = 0, t = 0, on = false;
+  const set = k => { s = Math.max(0, Math.min(n, k)); out.textContent = String(s).padStart(2, '0'); prev.disabled = s === 0; next.disabled = s === n; draw(s); };
+  const run = () => { t = setTimeout(() => { set((s + 1) % (n + 1)); run(); }, s === n ? 2200 : ms); };
+  const play = k => { on = k; clearTimeout(t); btn.textContent = k ? 'Pause' : 'Play'; if (k) run(); };
+  btn.addEventListener('click', () => play(!on));
+  prev.addEventListener('click', () => { play(false); set(s - 1); });
+  next.addEventListener('click', () => { play(false); set(s + 1); });
+  const h = new RegExp('^#' + fig.id + '-(\\d+)$').exec(location.hash);
+  set(h ? +h[1] : 0);
+})(N, 700);
+</script>
+</body>
+</html>

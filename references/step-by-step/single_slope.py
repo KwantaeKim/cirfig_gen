@@ -89,7 +89,8 @@ def build(name, title, closed):
     f.above('V_RAMP', X1 + 19.0, YR)                                # clear of the current source on its left and of the dot on its right
     end = (XC - STUB, c['in+'][1])
     f.wire(c['in+'], end)
-    f.terminal('TI', end, (-1, 0), 'V_IN')
+    tin = f.terminal('TI', end, (-1, 0), 'V_IN')
+    b, xn = box('V_IN'), tin[0] - RING_OUT - GAP                   # the label V_IN ends at xn, 3 pt left of the ring
 
     # counter: a block (rules.md 30) sized across by its name, with CLK under it and EN over it
     o = c['out']
@@ -112,7 +113,8 @@ def build(name, title, closed):
         rst=[vdd, (X1, YR), (X2, YR), (X2, yg)],                     # the reference current through the closed switch
         cmp=[((o[0] + x0) / 2, o[1])],                               # the middle of the comparator output wire, for its logic level
         out=[(ring[0] + RING_OUT + GAP + box('D_OUT')[1], o[1])],    # the right edge of the D_OUT label, for the count
-        cnt=[(x0, o[1] - h), (x0 + w, o[1] + h)]))                   # two corners of the block Counter, where the zoom-in figure starts
+        cnt=[(x0, o[1] - h), (x0 + w, o[1] + h)],                    # two corners of the block Counter, where the zoom-in figure starts
+        tag=[(xn - b[1] - 1.5, tin[1] + b[2] - 1.5), (xn + 1.5, tin[1] + b[3] + 1.5)]))   # two corners of a box around the label V_IN, which the page shows in the colour of the input
 
 
 def counter(name):

@@ -241,7 +241,9 @@ circuit on a page.
   so nothing moves when the page swaps one picture for another.
 - The layout script also writes `<page>.marks.js`: the viewBox of each state and the points
   that the page draws on, such as a current path or the middle of a wire. The page reads them
-  from there and never copies a coordinate.
+  from there and never copies a coordinate. `tools/layout.py` has both steps: `picture()` of
+  a `Figure` renders a state and returns its viewBox with its marks, and `write_marks()`
+  writes the file.
 - The page shows each schematic SVG as the renderer wrote it, and all schematics of a page at
   one scale. It draws on a layer under the schematic (the translucent line along a current
   path) and on a layer over it (a logic level, the result). It never edits the SVG.

@@ -196,3 +196,25 @@ class Figure:
             json.dump(spec, fh, indent=1, ensure_ascii=False)
         done = subprocess.run([sys.executable, os.path.join(HERE, 'render.py'), path], cwd=ROOT, capture_output=True, text=True)
         print(done.stdout.strip() or done.stderr.strip())
+
+    def picture(self, **marks):
+        """Render a picture that an HTML page draws on (AGENTS.md, HTML pages). The script is the
+        master of such a picture, so the layout JSON is removed again. A mark is a list of points of
+        the picture that the page draws on, such as a current path or two corners of a box. Returns
+        dict(viewBox=[x, y, width, height], marks=marks) with the points rounded to 0.001 pt, which
+        write_marks() takes."""
+        self.finish()
+        os.remove(os.path.join(self.out, self.name + '.json'))
+        svg = open(os.path.join(self.out, self.name + '.svg'), encoding='utf8').read()
+        return dict(viewBox=[float(v) for v in svg.split('viewBox="')[1].split('"')[0].split()],
+                    marks={k: [[round(x, 3), round(y, 3)] for x, y in v] for k, v in marks.items()})
+
+
+def write_marks(path, note, **tables):
+    """Write the marks file of an HTML page, which the page loads with a script tag: the comment
+    note and one JavaScript constant per table, each entry of a table on its own line. A table is
+    a dict, such as CIR=dict(<name of a state>=<what picture() returned>, ...)."""
+    with open(path, 'w', encoding='utf8') as fh:
+        fh.write('/* %s */\n' % note)
+        for name, table in tables.items():
+            fh.write('const %s = {\n%s\n};\n' % (name, ',\n'.join(' %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in table.items())))

@@ -40,13 +40,12 @@ Run from the repository root: python3 references/step-by-step/triple_slope.py
 It writes the four SVGs beside this script, and triple_slope.marks.js with the points that the page draws on.
 This script is the master of the four pictures, so it does not keep their layout JSON.
 """
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import DOT_OUT, Figure, GAP, HALF, STUB, box, reach     # noqa: E402
+from layout import DOT_OUT, Figure, GAP, HALF, STUB, box, reach, write_marks   # noqa: E402
 from render import pins                                             # noqa: E402
 
 # sizes from the palette: the pins of a symbol in its frame, and how far a drawing reaches from a pin
@@ -65,15 +64,6 @@ CONTACT = 5.2                                                       # a name on 
 def mid(p, a, b):
     """The height halfway between two pins of a standing symbol."""
     return (p[a][1] + p[b][1]) / 2
-
-
-def done(f, name, marks):
-    """Render the figure. Returns its viewBox and the points that the page draws on."""
-    f.finish()
-    os.remove(os.path.join(HERE, name + '.json'))
-    svg = open(os.path.join(HERE, name + '.svg'), encoding='utf8').read()
-    return dict(viewBox=[float(v) for v in svg.split('viewBox="')[1].split('"')[0].split()],
-                marks={k: [[round(x, 3), round(y, 3)] for x, y in v] for k, v in marks.items()})
 
 
 def switch(f, sid, closed, top, flip=False):
@@ -184,21 +174,21 @@ def build(name, title, p1, p2, p3):
         return [(min(label[0] - 3.0, x - CONTACT - 1.0), y0), (max(label[1] + 3.0, x + BLADE + 1.0), y1)]
     high = around(XR, YR + DOT_OUT, yj - DOT_OUT, nb) + around(XL, yj + DOT_OUT, yv - HALF, nc)   # SB and SC, which close while P3 is high
     low = around(XL, YR + DOT_OUT, yj - DOT_OUT, na) + around(XR, yj + DOT_OUT, yv - HALF, nd)    # SA and SD, which close while P3 is low
-    return done(f, name, dict(
+    return f.picture(
         crs=[vc, (XL, yj), (XR, yj), (XR, yv), (XA, yv), (XA, yt)],                           # the coarse current through the capacitor to V_REF
         fin=[vf, (XR, yj), (XL, yj), (XL, yv), (XA, yv), (XA, yt)],                           # the fine current through the turned capacitor to V_REF
         inp=[(XA, yt), (XA, yv), (XR, yv), (XR, yj), (XL, yj), (XL, YR), (X3, YR), (X3, yg)],   # the input current out of the capacitor to GND
         cmp=[((o[0] + x0) / 2, o[1])],                                                        # the middle of the comparator output wire, for its logic level
         out=[(dout[1], o[1])],                                                                # the right edge of the D_OUT label, for the count
         rest=([] if p1 else inp) + ([] if p2 else coarse) + (low if p3 else fine + high),     # the branches and the bridge switches that rest in this state
-        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)]))                    # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
+        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)])                     # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
 
 
 states = dict(triple_slope_idle=build('triple_slope_idle', 'Triple-Slope Converter, Idle', p1=False, p2=False, p3=False),
               triple_slope_input=build('triple_slope_input', 'Triple-Slope Converter, Input', p1=True, p2=False, p3=False),
               triple_slope_coarse=build('triple_slope_coarse', 'Triple-Slope Converter, Coarse Count', p1=False, p2=True, p3=False),
               triple_slope_fine=build('triple_slope_fine', 'Triple-Slope Converter, Fine Count', p1=False, p2=False, p3=True))
-with open(os.path.join(HERE, 'triple_slope.marks.js'), 'w', encoding='utf8') as fh:
-    fh.write('/* Written by triple_slope.py, in pt. CIR: for each state of the circuit, the viewBox of its SVG and the\n'
-             '   points that triple_slope.html draws on. rest holds two corners for each box around a part that rests. */\n'
-             'const CIR = {\n' + ',\n'.join(' %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in states.items()) + '\n};\n')
+write_marks(os.path.join(HERE, 'triple_slope.marks.js'),
+            'Written by triple_slope.py, in pt. CIR: for each state of the circuit, the viewBox of its SVG and the\n'
+            '   points that triple_slope.html draws on. rest holds two corners for each box around a part that rests.',
+            CIR=states)

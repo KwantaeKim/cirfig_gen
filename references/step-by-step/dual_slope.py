@@ -29,13 +29,12 @@ Run from the repository root: python3 references/step-by-step/dual_slope.py
 It writes the three SVGs beside this script, and dual_slope.marks.js with the points that the page draws on.
 This script is the master of the three pictures, so it does not keep their layout JSON.
 """
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import DOT_OUT, Figure, GAP, STUB, box, reach           # noqa: E402
+from layout import DOT_OUT, Figure, GAP, STUB, box, reach, write_marks   # noqa: E402
 from render import pins                                             # noqa: E402
 
 X1, YR = 70.0, 160.0                                                # column of the reference branch and the capacitor, row of the node int
@@ -50,15 +49,6 @@ BLADE = reach('Switch', 'left', rot=90)['right']                    # the open b
 def mid(p, a, b):
     """The height halfway between two pins of a standing symbol."""
     return (p[a][1] + p[b][1]) / 2
-
-
-def done(f, name, marks):
-    """Render the figure. Returns its viewBox and the points that the page draws on."""
-    f.finish()
-    os.remove(os.path.join(HERE, name + '.json'))
-    svg = open(os.path.join(HERE, name + '.svg'), encoding='utf8').read()
-    return dict(viewBox=[float(v) for v in svg.split('viewBox="')[1].split('"')[0].split()],
-                marks={k: [[round(x, 3), round(y, 3)] for x, y in v] for k, v in marks.items()})
 
 
 def build(name, title, p1, p2):
@@ -125,19 +115,19 @@ def build(name, title, p1, p2):
     # a box around each branch with its names, from the edge of its junction dot outward
     reference = [(0.0, 0.0), (n2[1] + 2.0, YR - DOT_OUT)]
     inp = [(nin[0] - 2.0, YR + DOT_OUT), (n1[1] + 2.0, yg + 20.0)]
-    return done(f, name, dict(
+    return f.picture(
         ref=[vdd, cap['left']],                                      # the reference current into the capacitor
         inp=[cap['left'], (X1, YR), (X2, YR), (X2, yg)],             # the input current out of the capacitor to GND
         cmp=[((o[0] + x0) / 2, o[1])],                               # the middle of the comparator output wire, for its logic level
         out=[(dout[1], o[1])],                                       # the right edge of the D_OUT label, for the count
         rest=([] if p2 else reference) + ([] if p1 else inp),        # the branches that rest in this state
-        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)]))   # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
+        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)])    # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
 
 
 states = dict(dual_slope_idle=build('dual_slope_idle', 'Dual-Slope Converter, Idle', p1=False, p2=False),
               dual_slope_input=build('dual_slope_input', 'Dual-Slope Converter, Input', p1=True, p2=False),
               dual_slope_count=build('dual_slope_count', 'Dual-Slope Converter, Counting', p1=False, p2=True))
-with open(os.path.join(HERE, 'dual_slope.marks.js'), 'w', encoding='utf8') as fh:
-    fh.write('/* Written by dual_slope.py, in pt. CIR: for each state of the circuit, the viewBox of its SVG and the\n'
-             '   points that dual_slope.html draws on. rest holds two corners for each box around a part that rests. */\n'
-             'const CIR = {\n' + ',\n'.join(' %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in states.items()) + '\n};\n')
+write_marks(os.path.join(HERE, 'dual_slope.marks.js'),
+            'Written by dual_slope.py, in pt. CIR: for each state of the circuit, the viewBox of its SVG and the\n'
+            '   points that dual_slope.html draws on. rest holds two corners for each box around a part that rests.',
+            CIR=states)

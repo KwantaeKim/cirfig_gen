@@ -29,13 +29,12 @@ Run from the repository root: python3 references/step-by-step/single_slope.py
 It writes the three SVGs beside this script, and single_slope.marks.js with the points that the page draws on.
 This script is the master of the three pictures, so it does not keep their layout JSON.
 """
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import Figure, GAP, HALF, RING_OUT, STUB, box, reach    # noqa: E402
+from layout import Figure, GAP, HALF, RING_OUT, STUB, box, reach, write_marks   # noqa: E402
 from render import pins                                             # noqa: E402
 
 X1, YR = 70.0, 110.0                                                # column of the current source and the capacitor, row of the node ramp
@@ -45,15 +44,6 @@ CAP, SRC, FF, NODE = (pins(dict(type=kind)) for kind in ('Capacitor', 'Current S
 LEN = CAP['right'][0] - CAP['left'][0]                              # the capacitor from pin to pin
 SOURCE, PLATE = SRC['top'][0], CAP['left'][1]                       # from the axis of a current source and of a capacitor to the side of its frame
 BLADE = reach('Switch', 'left', rot=90)['right']                    # the open blade of a standing switch reaches this far to the right of the contacts
-
-
-def done(f, name, marks):
-    """Render the figure. Returns its viewBox and the points that the page draws on."""
-    f.finish()
-    os.remove(os.path.join(HERE, name + '.json'))
-    svg = open(os.path.join(HERE, name + '.svg'), encoding='utf8').read()
-    return dict(viewBox=[float(v) for v in svg.split('viewBox="')[1].split('"')[0].split()],
-                marks={k: [[round(x, 3), round(y, 3)] for x, y in v] for k, v in marks.items()})
 
 
 def build(name, title, closed):
@@ -112,13 +102,13 @@ def build(name, title, closed):
     f.wire((xm, o[1] - h), en)
     f.terminal('TE', en, (0, -1), 'EN', side=1)
 
-    return done(f, name, dict(
+    return f.picture(
         ref=[vdd, cap['left']],                                      # the reference current into the capacitor
         rst=[vdd, (X1, YR), (X2, YR), (X2, yg)],                     # the reference current through the closed switch
         cmp=[((o[0] + x0) / 2, o[1])],                               # the middle of the comparator output wire, for its logic level
         out=[(dout[1], o[1])],                                       # the right edge of the D_OUT label, for the count
         cnt=[(x0, o[1] - h), (x0 + w, o[1] + h)],                    # two corners of the block Counter, where the zoom-in figure starts
-        tag=[(vin[0] - 1.5, vin[2] - 1.5), (vin[1] + 1.5, vin[3] + 1.5)]))   # two corners of a box around the label V_IN, which the page shows in the colour of the input
+        tag=[(vin[0] - 1.5, vin[2] - 1.5), (vin[1] + 1.5, vin[3] + 1.5)])    # two corners of a box around the label V_IN, which the page shows in the colour of the input
 
 
 def counter(name):
@@ -164,17 +154,15 @@ def counter(name):
 
     body = (7.56, 2.25, 51.57, 43.49)                               # outline of the DFF QB inside its frame: left, top, right, bottom. The palette has no pin on it, so it is read from the symbol SVG
     frames = [(p['d'][0] - FF['d'][0], p['d'][1] - FF['d'][1]) for p in ffs]   # left and top of each flip-flop frame
-    return dict(done(f, name, dict(
+    return dict(f.picture(
         cmp=[((xt + g['in1'][0]) / 2, g['in1'][1])],                 # the middle of the wire from CMP, for its logic level
         ff=[(x + body[i], y + body[j]) for x, y in frames for i, j in ((0, 1), (2, 3))],   # two corners of each flip-flop outline
-        sum=[(p['r'][0], yb) for p in ffs])), name=name)             # under each flip-flop on the reset wire, for its weight
+        sum=[(p['r'][0], yb) for p in ffs]), name=name)              # under each flip-flop on the reset wire, for its weight
 
 
 states = dict(single_slope_count=build('single_slope_count', 'Single-Slope Converter, Counting', closed=False),
               single_slope_reset=build('single_slope_reset', 'Single-Slope Converter, Reset', closed=True))
-zoom = counter('single_slope_counter')
-with open(os.path.join(HERE, 'single_slope.marks.js'), 'w', encoding='utf8') as fh:
-    fh.write('/* Written by single_slope.py, in pt. CIR: for each state of the circuit, the viewBox of its SVG and the\n'
-             '   points that single_slope.html draws on. ZOOM: the same for the inside of the block Counter. */\n'
-             'const CIR = {\n' + ',\n'.join(' %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in states.items()) + '\n};\n'
-             'const ZOOM = %s;\n' % json.dumps(zoom))
+write_marks(os.path.join(HERE, 'single_slope.marks.js'),
+            'Written by single_slope.py, in pt. CIR: for each state of the circuit, the viewBox of its SVG and the\n'
+            '   points that single_slope.html draws on. ZOOM: the same for the inside of the block Counter.',
+            CIR=states, ZOOM=counter('single_slope_counter'))

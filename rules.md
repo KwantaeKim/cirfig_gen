@@ -62,7 +62,9 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
 
 ## Labels
 
-17. Labels are 20 pt, black. Main letters are Bold Italic.
+17. Labels are 20 pt, black. Main letters are Bold Italic. One exception: on a step-by-step
+    HTML page, a name may take the colour that the page gives its signal, such as the input.
+    A figure for a slide has black labels only.
 18. Subscripts and superscripts are upright Bold of the same family, 13.3 pt (2/3 of 20 pt),
     with their baseline 1.5 pt below the main letter's baseline, starting right after the main
     letter. Example: an italic "V" followed by an upright subscript "IN+".

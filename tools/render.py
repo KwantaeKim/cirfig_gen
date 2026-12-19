@@ -15,6 +15,8 @@ Layout JSON (all numbers in pt, in any frame; the SVG gets a 3 pt margin automat
 A label's "x" is its left edge (align "left") or right edge (align "right"), and "y" is the
 line it is vertically centred on. A run is "main" (italic letters), "sub" (an upright subscript)
 or "bar" (main letters under a line, for a complement such as the inverse of EN, rules.md 32).
+The optional "colour": "#1764c4" of a label is its fill, written as #rrggbb. A label without it
+is black. Rules.md 17 allows a colour only for a name on a step-by-step HTML page.
 The optional "edge_ends": [[x, y], ...] lists the wire ends that land on a straight edge drawn
 outside the figure, such as a gate rectangle on the slide. They get a butt cap (rules.md 9).
 The optional "blocks": [{"id": "CNT", "left": 430.0, "top": 63.7, "width": 86.4, "height": 44.0,
@@ -396,7 +398,7 @@ def label_glyphs(lab, G):
 def place_label(fig, lab, G):
     glyphs, box = label_glyphs(lab, G)
     for segs in glyphs:
-        fig.path(segs, 'fill="#000000"', 0)
+        fig.path(segs, 'fill="%s"' % lab.get('colour', '#000000'), 0)
     return box
 
 
@@ -630,6 +632,8 @@ def main():
         fig.els.append('<circle cx="%s" cy="%s" r="%s" fill="#000000"/>' % (f(x), f(y), f(DOT_D / 2)))
         fig.extent(x, y, DOT_D / 2)
     for lab in spec.get('labels', []):
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}', lab.get('colour', '#000000')):
+            sys.exit('label "%s": its colour %r is not written as #rrggbb' % (''.join(text for text, kind in lab['runs']), lab['colour']))
         boxes.append((''.join(text for text, kind in lab['runs']), place_label(fig, turn_label(lab, G, T) if rot else lab, G)))
     above, fig.els = fig.els, []                              # the caps need the symbols, but wires are drawn first
 

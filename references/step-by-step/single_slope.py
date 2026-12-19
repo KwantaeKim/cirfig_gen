@@ -39,6 +39,7 @@ from render import pins                                             # noqa: E402
 
 X1, YR = 70.0, 110.0                                                # column of the current source and the capacitor, row of the node ramp
 X2, XC = X1 + 70.0, X1 + 112.0                                      # column of the reset switch, input leads of the comparator
+SIG = '#1764c4'                                                     # the colour that the page gives the input
 # sizes from the palette: the pins of a symbol in its frame, and how far a drawing reaches from a pin
 CAP, SRC, FF, NODE = (pins(dict(type=kind)) for kind in ('Capacitor', 'Current Source', 'DFF QB', 'Voltage Node'))
 LEN = CAP['right'][0] - CAP['left'][0]                              # the capacitor from pin to pin
@@ -84,7 +85,7 @@ def build(name, title, closed):
     f.above('V_RAMP', X1 + 19.0, YR)                                # clear of the current source on its left and of the dot on its right
     end = (XC - STUB, c['in+'][1])
     f.wire(c['in+'], end)
-    vin = f.terminal('TI', end, (-1, 0), 'V_IN').label              # the box of the label V_IN
+    f.terminal('TI', end, (-1, 0), 'V_IN', colour=SIG)              # the name of the input in the colour of the input (rules.md 17)
 
     # counter: a block (rules.md 30) sized across by its name, with CLK under it and EN over it
     o = c['out']
@@ -107,8 +108,7 @@ def build(name, title, closed):
         rst=[vdd, (X1, YR), (X2, YR), (X2, yg)],                     # the reference current through the closed switch
         cmp=[((o[0] + x0) / 2, o[1])],                               # the middle of the comparator output wire, for its logic level
         out=[(dout[1], o[1])],                                       # the right edge of the D_OUT label, for the count
-        cnt=[(x0, o[1] - h), (x0 + w, o[1] + h)],                    # two corners of the block Counter, where the zoom-in figure starts
-        tag=[(vin[0] - 1.5, vin[2] - 1.5), (vin[1] + 1.5, vin[3] + 1.5)])    # two corners of a box around the label V_IN, which the page shows in the colour of the input
+        cnt=[(x0, o[1] - h), (x0 + w, o[1] + h)])                    # two corners of the block Counter, where the zoom-in figure starts
 
 
 def counter(name):

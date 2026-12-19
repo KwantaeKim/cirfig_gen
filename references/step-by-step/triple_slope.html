@@ -133,15 +133,6 @@ for (const name in CIR) {
 }
 const over = el('g', {}, svg);
 
-/* Shows a label of the picture in a colour. box holds two corners around the label, as the mark tag gives them.
-   A box in the colour lies over the label with the blend mode screen, which turns black into the colour and leaves
-   white as it is. A white box under the picture gives the blend mode a white ground in every browser. */
-function tint(box, colour) {
-  const a = P(box[0]), b = P(box[1]), r = {x: a[0], y: a[1], width: b[0] - a[0], height: b[1] - a[1]};
-  el('rect', Object.assign({fill: '#fff'}, r), under);
-  el('rect', Object.assign({fill: colour, style: 'mix-blend-mode:screen'}, r), over);
-}
-
 /* Four conversions with no reset between them. Each one starts from the error that the one before left on the
    capacitor. All levels are in steps. */
 const PER = 12, T1 = 4, K = 3.0625, R = 8, ON = .5;    // clocks of a conversion, clocks of P1, input current / I_REFF, I_REFC / I_REFF, the moment P1 rises
@@ -177,7 +168,6 @@ function draw(s) {
   const state = 'triple_slope_' + (p1 ? 'input' : p2 ? 'coarse' : p3 ? 'fine' : 'idle'), m = CIR[state].marks;
   under.textContent = over.textContent = '';
   for (const name in pics) pics[name].setAttribute('visibility', name === state ? 'visible' : 'hidden');
-  if (p1) tint(m.tag, C.sig);                          // the name of the input in the colour of the input, while its branch works
 
   // on the circuit: the path of the current through the capacitor under it, the logic level of the comparator output and
   // the count over it. The counter shows the result of the conversion before until P1 starts the next one.

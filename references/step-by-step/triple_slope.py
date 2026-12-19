@@ -58,7 +58,8 @@ ARM = 18.0                                                          # wire from 
 XR = round(XL + 2 * ARM + LEN, 4)                                   # right leg of the bridge with the fine branch above it
 XA = round((XL + XR) / 2, 4)                                        # middle of the bridge
 X3, XC = XR + 84.0, XR + 136.0                                      # column of the input branch, input leads of the comparator
-CONTACT = 5.2                                                       # a name on the left of a leg ends this far, and the 3 pt gap, from the leg, which keeps the bar of a name 3 pt from the contact ring above it
+SIG = '#1764c4'                                                     # the colour that the page gives the input
+CONTACT = 5.2                                                     # a name on the left of a leg ends this far, and the 3 pt gap, from the leg, which keeps the bar of a name 3 pt from the contact ring above it
 
 
 def mid(p, a, b):
@@ -130,7 +131,9 @@ def build(name, title, p1, p2, p3):
     f.wire(sin['bottom'], (X3, yg))
     f.place('G', 'GND', 'pin', (X3, yg))
     n1 = f.label('P1', X3 + BLADE + GAP, y1)
-    nin = f.label('I_IN', X3 + SOURCE + GAP, mid(sin, 'top', 'bottom'))   # on the right, clear of the switch names beside the right leg
+    # The name of the input stands on the right, clear of the switch names beside the right leg. It takes the colour
+    # of the input while its branch works (rules.md 17)
+    f.label('I_IN', X3 + SOURCE + GAP, mid(sin, 'top', 'bottom'), colour=SIG if p1 else None)
 
     # comparator: the reference on +, the capacitor voltage on -
     c = f.place('CMP', 'Comp Signs', 'in-', (XC, YR))
@@ -180,8 +183,7 @@ def build(name, title, p1, p2, p3):
         inp=[(XA, yt), (XA, yv), (XR, yv), (XR, yj), (XL, yj), (XL, YR), (X3, YR), (X3, yg)],   # the input current out of the capacitor to GND
         cmp=[((o[0] + x0) / 2, o[1])],                                                        # the middle of the comparator output wire, for its logic level
         out=[(dout[1], o[1])],                                                                # the right edge of the D_OUT label, for the count
-        rest=([] if p1 else inp) + ([] if p2 else coarse) + (low if p3 else fine + high),     # the branches and the bridge switches that rest in this state
-        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)])                     # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
+        rest=([] if p1 else inp) + ([] if p2 else coarse) + (low if p3 else fine + high))     # the branches and the bridge switches that rest in this state
 
 
 states = dict(triple_slope_idle=build('triple_slope_idle', 'Triple-Slope Converter, Idle', p1=False, p2=False, p3=False),

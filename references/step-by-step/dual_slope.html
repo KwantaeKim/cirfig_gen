@@ -121,15 +121,6 @@ for (const name in CIR) {
 }
 const over = el('g', {}, svg);
 
-/* Shows a label of the picture in a colour. box holds two corners around the label, as the mark tag gives them.
-   A box in the colour lies over the label with the blend mode screen, which turns black into the colour and leaves
-   white as it is. A white box under the picture gives the blend mode a white ground in every browser. */
-function tint(box, colour) {
-  const a = P(box[0]), b = P(box[1]), r = {x: a[0], y: a[1], width: b[0] - a[0], height: b[1] - a[1]};
-  el('rect', Object.assign({fill: '#fff'}, r), under);
-  el('rect', Object.assign({fill: colour, style: 'mix-blend-mode:screen'}, r), over);
-}
-
 /* The waveforms: time u from U0 at the page point X0, V_INT in steps below the V_REF line YV. */
 const N = 18, T1 = 4, K = 3, ON = .5;                  // clocks, clocks of P1, input current / I_REF, the moment P1 rises
 const OFF = ON + T1, CNT = K * T1, END = OFF + CNT, FIRST = Math.ceil(OFF);   // the moment P1 falls and P2 rises, counted clocks, the moment V_INT is back at V_REF, the first counted clock edge
@@ -147,7 +138,6 @@ function draw(s) {
   const state = p1 ? 'dual_slope_input' : p2 ? 'dual_slope_count' : 'dual_slope_idle', m = CIR[state].marks;
   under.textContent = over.textContent = '';
   for (const name in pics) pics[name].setAttribute('visibility', name === state ? 'visible' : 'hidden');
-  if (p1) tint(m.tag, C.sig);                          // the name of the input in the colour of the input, while its branch works
 
   // on the circuit: the path of the current at the capacitor under it, the logic level of the comparator output and the count over it
   if (low) el('path', {d: poly((p1 ? m.inp : m.ref).map(P)), fill: 'none', stroke: p1 ? C.sig : C.fix, 'stroke-width': 15 * S, 'stroke-opacity': .25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, under);

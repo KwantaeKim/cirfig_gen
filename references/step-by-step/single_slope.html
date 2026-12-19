@@ -120,15 +120,6 @@ for (const name in CIR) {
 el('image', {href: ZOOM.name + '.svg', x: ZL + ZPAD, y: ZT + ZPAD, width: S * ZV[2], height: S * ZV[3]}, svg);
 const over = el('g', {}, svg);
 
-/* Shows a label of the picture in a colour. box holds two corners around the label, as the mark tag gives them.
-   A box in the colour lies over the label with the blend mode screen, which turns black into the colour and leaves
-   white as it is. A white box under the picture gives the blend mode a white ground in every browser. */
-function tint(box, colour) {
-  const a = P(box[0]), b = P(box[1]), r = {x: a[0], y: a[1], width: b[0] - a[0], height: b[1] - a[1]};
-  el('rect', Object.assign({fill: '#fff'}, r), under);
-  el('rect', Object.assign({fill: colour, style: 'mix-blend-mode:screen'}, r), over);
-}
-
 /* The waveforms: time u from U0 at the page point X0, voltage in steps above the 0 V line YB. */
 const N = 16, IN = 12, RISE = .5, U0 = -2.5;           // clocks, input in steps, the moment EN rises, start of the time axis
 const X0 = 650, PXT = 23, YB = 208, PXU = 12;          // left end of the time axis, px per clock, 0 V line, px per step
@@ -143,7 +134,6 @@ function draw(s) {
   const state = en ? 'single_slope_count' : 'single_slope_reset', m = CIR[state].marks;
   under.textContent = over.textContent = '';
   for (const name in pics) pics[name].setAttribute('visibility', name === state ? 'visible' : 'hidden');
-  tint(m.tag, C.sig);                                  // the name of the input in the colour of the input
 
   // on the circuit: the path of the reference current under it, the logic level of the comparator output and the count over it
   el('path', {d: poly((en ? m.ref : m.rst).map(P)), fill: 'none', stroke: C.fix, 'stroke-width': 15 * S, 'stroke-opacity': .25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, under);

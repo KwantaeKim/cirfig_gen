@@ -109,7 +109,7 @@ class Figure:
         self.symbols.append(sym)
         return {k: (round(px, 4), round(py, 4)) for k, (px, py) in R.pins(sym).items()}
 
-    def terminal(self, sid, end, way, text=None, side=None):
+    def terminal(self, sid, end, way, text=None, side=None, colour=None):
         """Voltage Node whose ring touches the wire end (rules.md 16). `way` is the direction in which
         the wire runs into it: (1, 0) right, (-1, 0) left, (0, 1) down, (0, -1) up. `text` is its label,
         3 pt beside the ring (rules.md 23): on the outer side of a lying wire, or on `side`, +1 for the
@@ -119,7 +119,7 @@ class Figure:
         c = Ring(self.place(sid, 'Voltage Node', pin, end)['centre'])
         if text:
             side = side or way[0] or 1
-            c.label = self.label(text, c[0] + side * (RING_OUT + GAP), c[1], 'left' if side > 0 else 'right')
+            c.label = self.label(text, c[0] + side * (RING_OUT + GAP), c[1], 'left' if side > 0 else 'right', colour=colour)
         return c
 
     def gnd(self, sid, pin):
@@ -155,32 +155,36 @@ class Figure:
         self.dots.append([round(p[0], 4), round(p[1], 4)])
 
     # ---- labels ----------------------------------------------------------------------------
-    def label(self, text, x, y, align='left', size=None):
+    def label(self, text, x, y, align='left', size=None, colour=None):
         """Label with its left or right edge at x and its capitals centred on y. Returns its box
-        (x0, x1, y0, y1): left, right, top and bottom, as the renderer measures it."""
+        (x0, x1, y0, y1): left, right, top and bottom, as the renderer measures it. colour, written
+        as '#rrggbb', is for a name on a step-by-step HTML page (rules.md 17). Every label helper
+        takes it, and a label without it is black."""
         lab = dict(runs=runs(text), x=round(x, 4), y=round(y, 4), align=align)
         if size:
             lab['size'] = size
+        if colour:
+            lab['colour'] = colour
         self.labels.append(lab)
         return R.label_glyphs(lab, G)[1]
 
-    def beside(self, text, x, y, side=1):
+    def beside(self, text, x, y, side=1, colour=None):
         """Label 3 pt from a vertical wire or lead at x, centred on y: a device label (rules.md 22) or
         the name of a node (rules.md 31). side is +1 for the right and -1 for the left."""
-        return self.label(text, x + side * (HALF + GAP), y, 'left' if side > 0 else 'right')
+        return self.label(text, x + side * (HALF + GAP), y, 'left' if side > 0 else 'right', colour=colour)
 
-    def above(self, text, x, y):
+    def above(self, text, x, y, colour=None):
         """Name of a node 3 pt above a horizontal wire at y, with its left edge at x (rules.md 31)."""
-        return self.label(text, x, y - HALF - GAP - box(text)[3])
+        return self.label(text, x, y - HALF - GAP - box(text)[3], colour=colour)
 
-    def below(self, text, x, y):
+    def below(self, text, x, y, colour=None):
         """Label 3 pt below a horizontal wire at y, with its left edge at x."""
-        return self.label(text, x, y + HALF + GAP - box(text)[2])
+        return self.label(text, x, y + HALF + GAP - box(text)[2], colour=colour)
 
-    def centred(self, text, xc, y):
+    def centred(self, text, xc, y, colour=None):
         """Label centred across on xc, with its capitals centred on y."""
         b = box(text)
-        return self.label(text, xc - (b[1] - b[0]) / 2, y)
+        return self.label(text, xc - (b[1] - b[0]) / 2, y, colour=colour)
 
     # ---- output ----------------------------------------------------------------------------
     def finish(self):

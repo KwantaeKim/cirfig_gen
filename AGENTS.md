@@ -264,9 +264,9 @@ circuit on a page.
   `triple_slope.html` do this.
 - The input of the circuit has one colour everywhere. A label beside the buttons names it,
   such as Voltage Input V<sub>IN</sub>, and its name in the circuit has the same colour
-  while its branch works. The layout script writes a mark `tag` with a box around that
-  label. The page lays a box in the colour over it with the blend mode screen, which turns
-  the black of the label into the colour and leaves white as it is.
+  while its branch works. The layout script gives that label the colour in the states in
+  which the branch works, with `colour=` of the label helper (rule 17). In the other
+  states the label is black, and the page shows it in grey with its branch.
 - A left and a right button select the step, and the label between them names what a step
   is, such as Clock. The step number is written with two digits, such as Clock 01, so the
   buttons keep their place when the number grows. A Play button runs through the steps. The
@@ -323,6 +323,9 @@ folder, `output/<name>/`, because the page loads the other files by relative pat
   `y` is the line it is vertically centred on. `"main"` runs are italic, `"sub"` runs are
   upright subscripts, and `"bar"` runs are main letters under a bar, for a complement such as
   the inverse of EN (rule 32). Use "−" (U+2212) for minus.
+- Optional `"colour": "#1764c4"` on a label is its fill, written as `#rrggbb`. A label
+  without it is black. Use it only for a name on a step-by-step HTML page (rule 17), never
+  in a figure for a slide.
 - The frame is arbitrary. The renderer adds the 3 pt margin.
 - Generated figures go in `output/`.
 

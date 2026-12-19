@@ -39,6 +39,7 @@ from render import pins                                             # noqa: E402
 
 X1, YR = 70.0, 160.0                                                # column of the reference branch and the capacitor, row of the node int
 X2, XC = X1 + 84.0, X1 + 136.0                                      # column of the input branch, input leads of the comparator
+SIG = '#1764c4'                                                     # the colour that the page gives the input
 # sizes from the palette: the pins of a symbol in its frame, and how far a drawing reaches from a pin
 CAP, SRC = pins(dict(type='Capacitor')), pins(dict(type='Current Source'))
 LEN = CAP['right'][0] - CAP['left'][0]                              # the capacitor from pin to pin
@@ -75,7 +76,8 @@ def build(name, title, p1, p2):
     f.wire(sin['bottom'], (X2, yg))
     f.place('G2', 'GND', 'pin', (X2, yg))
     n1 = f.label('P1', X2 + BLADE + GAP, mid(s1, 'left', 'right'))  # the boxes of the names P1 and I_IN
-    nin = f.label('I_IN', X2 - SOURCE - GAP, mid(sin, 'top', 'bottom'), 'right')
+    # the name of the input takes the colour of the input while its branch works (rules.md 17)
+    nin = f.label('I_IN', X2 - SOURCE - GAP, mid(sin, 'top', 'bottom'), 'right', colour=SIG if p1 else None)
 
     # capacitor straight under the reference branch, in the middle between the row and the GND level (rules.md 26)
     top = (X1, round(YR + (yg - YR - LEN) / 2, 4))
@@ -120,8 +122,7 @@ def build(name, title, p1, p2):
         inp=[cap['left'], (X1, YR), (X2, YR), (X2, yg)],             # the input current out of the capacitor to GND
         cmp=[((o[0] + x0) / 2, o[1])],                               # the middle of the comparator output wire, for its logic level
         out=[(dout[1], o[1])],                                       # the right edge of the D_OUT label, for the count
-        rest=([] if p2 else reference) + ([] if p1 else inp),        # the branches that rest in this state
-        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)])    # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
+        rest=([] if p2 else reference) + ([] if p1 else inp))        # the branches that rest in this state
 
 
 states = dict(dual_slope_idle=build('dual_slope_idle', 'Dual-Slope Converter, Idle', p1=False, p2=False),

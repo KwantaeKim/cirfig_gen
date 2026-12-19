@@ -231,7 +231,7 @@ circuit on a page.
 
 | Page                | What it shows |
 |---------------------|---------------|
-| `single_slope.html` | Two states, and a zoom-in figure of the block Counter |
+| `single_slope.html` | Two states, with the open reset switch in grey, and a zoom-in figure of the block Counter |
 | `dual_slope.html`   | Three states, with the branch that rests in grey |
 | `triple_slope.html` | Four states over four conversions, with the parts that rest in grey, and a chart that keeps the result of every conversion |
 
@@ -267,7 +267,7 @@ circuit on a page.
   into the grey `#b8b8b8`. Each of the two areas is a clip path that holds one path, and the
   boxes of a state do not overlap. Do not use a mask for it, because Safari leaves out thin
   vertical lines of a picture that is shown through a mask. `pictures()` in `steps.js` does
-  this for every state that has the mark, as in `dual_slope.html` and `triple_slope.html`.
+  this for every state that has the mark.
 - The input of the circuit has one colour everywhere. A label beside the buttons names it,
   such as Voltage Input V<sub>IN</sub>, and its name in the circuit has the same colour
   while its branch works. The layout script gives that label the colour in the states in

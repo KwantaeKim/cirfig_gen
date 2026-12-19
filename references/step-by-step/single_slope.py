@@ -16,6 +16,10 @@ States
 One function builds both states from the same coordinates, so nothing moves when the page swaps one picture
 for the other. The Switch Closed has the frame and the pins of the Switch.
 
+The reset branch rests while its switch is open, and the page shows it in grey. The mark rest of that state
+holds one box around the branch, as two corners. The box ends on the edge of the junction dot of the branch, so
+the dot and the row stay outside.
+
 Netlist of the counter, single_slope_counter, which the page shows as a zoom-in figure of the block CNT
   AND     terminal CMP, terminal CLK -> ck          the clock passes while the comparator output is high
   FF0..3  DFF QB, a ripple counter. In every flip-flop qb -> d, so q changes at each rising edge of clk.
@@ -34,7 +38,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import Figure, GAP, HALF, RING_OUT, STUB, box, reach, write_marks   # noqa: E402
+from layout import DOT_OUT, Figure, GAP, HALF, RING_OUT, STUB, box, reach, write_marks   # noqa: E402
 from render import pins                                             # noqa: E402
 
 X1, YR = 70.0, 110.0                                                # column of the current source and the capacitor, row of the node ramp
@@ -65,7 +69,7 @@ def build(name, title, closed):
     f.wire((X2, YR), sw['left'])
     f.wire(sw['right'], (X2, yg))
     f.place('G2', 'GND', 'pin', (X2, yg))
-    f.label('~EN', X2 + BLADE + GAP, (sw['left'][1] + sw['right'][1]) / 2)
+    nen = f.label('~EN', X2 + BLADE + GAP, (sw['left'][1] + sw['right'][1]) / 2)   # the box of the name
 
     # capacitor straight under the current source, in the middle between the row and the GND level (rules.md 26).
     # Its wires are 15.3 pt and not 13.5 pt, because the switch beside it is longer and both share one GND level.
@@ -103,9 +107,12 @@ def build(name, title, closed):
     f.wire((xm, o[1] - h), en)
     f.terminal('TE', en, (0, -1), 'EN', side=1)
 
+    # a box around the reset branch with its name and its GND, from the edge of its junction dot down
+    branch = [(X2 - 8.0, YR + DOT_OUT), (nen[1] + 2.0, yg + 20.0)]
     return f.picture(
         ref=[vdd, cap['left']],                                      # the reference current into the capacitor
         rst=[vdd, (X1, YR), (X2, YR), (X2, yg)],                     # the reference current through the closed switch
+        rest=[] if closed else branch,                               # the reset branch rests while its switch is open
         cmp=[((o[0] + x0) / 2, o[1])],                               # the middle of the comparator output wire, for its logic level
         out=[(dout[1], o[1])],                                       # the right edge of the D_OUT label, for the count
         cnt=[(x0, o[1] - h), (x0 + w, o[1] + h)])                    # two corners of the block Counter, where the zoom-in figure starts
@@ -164,5 +171,6 @@ states = dict(single_slope_count=build('single_slope_count', 'Single-Slope Conve
               single_slope_reset=build('single_slope_reset', 'Single-Slope Converter, Reset', closed=True))
 write_marks(os.path.join(HERE, 'single_slope.marks.js'),
             'Written by single_slope.py, in pt. CIR: for each state of the circuit, the viewBox of its SVG and the\n'
-            '   points that single_slope.html draws on. ZOOM: the same for the inside of the block Counter.',
+            '   points that single_slope.html draws on. rest holds two corners for each box around a part that rests.\n'
+            '   ZOOM: the same for the inside of the block Counter.',
             CIR=states, ZOOM=counter('single_slope_counter'))

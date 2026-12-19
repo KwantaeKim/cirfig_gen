@@ -46,16 +46,20 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import Figure, GAP, HALF, STUB, box                     # noqa: E402
+from layout import DOT_OUT, Figure, GAP, HALF, STUB, box, reach     # noqa: E402
+from render import pins                                             # noqa: E402
 
-LEN = 34.149 - 2.251                                                # the capacitor from pin to pin
+# sizes from the palette: the pins of a symbol in its frame, and how far a drawing reaches from a pin
+CAP, SRC = pins(dict(type='Capacitor')), pins(dict(type='Current Source'))
+LEN = CAP['right'][0] - CAP['left'][0]                              # the capacitor from pin to pin
+SOURCE, PLATE = SRC['top'][0], CAP['left'][1]                       # from the axis of a current source and of a capacitor to the side of its frame
+BLADE = reach('Switch', 'left', rot=90)['right']                    # the open blade of a standing switch reaches this far to the right of the contacts
 XL, YR = 90.0, 160.0                                                # left leg of the bridge with the coarse branch above it, row of the node int
 ARM = 18.0                                                          # wire from a leg to the capacitor, long enough to keep the name C_INT 3 pt from an open blade
 XR = round(XL + 2 * ARM + LEN, 4)                                   # right leg of the bridge with the fine branch above it
 XA = round((XL + XR) / 2, 4)                                        # middle of the bridge
 X3, XC = XR + 84.0, XR + 136.0                                      # column of the input branch, input leads of the comparator
-BLADE, CONTACT = 17.83, 5.2                                         # an open blade reaches this far to the right of the contacts, and a contact of a flipped switch this far to their left
-SOURCE, DOT = 17.57, 3.6                                            # half the width of a current source, radius of a junction dot
+CONTACT = 5.2                                                       # a name on the left of a leg ends this far, and the 3 pt gap, from the leg, which keeps the bar of a name 3 pt from the contact ring above it
 
 
 def mid(p, a, b):
@@ -120,7 +124,7 @@ def build(name, title, p1, p2, p3):
     cap = f.place('C', 'Capacitor', 'left', (XL + ARM, yj))
     f.wire((XL, yj), cap['left'])
     f.wire(cap['right'], (XR, yj))
-    f.centred('C_INT', XA, yj - 10.25 - GAP - box('C_INT')[3])     # over the capacitor
+    f.centred('C_INT', XA, yj - PLATE - GAP - box('C_INT')[3])     # over the capacitor
     f.wire((XL, yv), (XR, yv))
     yt = round(yv + STUB, 4)
     f.wire((XA, yv), (XA, yt))
@@ -170,16 +174,16 @@ def build(name, title, p1, p2, p3):
     # A box around each branch with its names, from the edge of its junction dot outward. The fine branch takes two
     # boxes, a wide one for the source with its name and a narrower one for the switch, which keeps clear of the
     # label V_INT
-    coarse = [(0.0, 0.0), (n2[1] + 2.0, YR - DOT)]
-    fine = [(XR - SOURCE - 2.0, 0.0), (nf[1] + 2.0, ys), (XR - SOURCE - 2.0, ys), (n3[1] + 2.0, YR - DOT)]
-    inp = [(X3 - SOURCE - 2.0, YR + DOT), (n1[1] + 2.0, yg + 20.0)]
+    coarse = [(0.0, 0.0), (n2[1] + 2.0, YR - DOT_OUT)]
+    fine = [(XR - SOURCE - 2.0, 0.0), (nf[1] + 2.0, ys), (XR - SOURCE - 2.0, ys), (n3[1] + 2.0, YR - DOT_OUT)]
+    inp = [(X3 - SOURCE - 2.0, YR + DOT_OUT), (n1[1] + 2.0, yg + 20.0)]
 
     def around(x, y0, y1, label):
         """A box around a bridge switch with its two wires, between the heights y0 and y1, and with its name, whose
         box is label."""
         return [(min(label[0] - 3.0, x - CONTACT - 1.0), y0), (max(label[1] + 3.0, x + BLADE + 1.0), y1)]
-    high = around(XR, YR + DOT, yj - DOT, nb) + around(XL, yj + DOT, yv - HALF, nc)   # SB and SC, which close while P3 is high
-    low = around(XL, YR + DOT, yj - DOT, na) + around(XR, yj + DOT, yv - HALF, nd)    # SA and SD, which close while P3 is low
+    high = around(XR, YR + DOT_OUT, yj - DOT_OUT, nb) + around(XL, yj + DOT_OUT, yv - HALF, nc)   # SB and SC, which close while P3 is high
+    low = around(XL, YR + DOT_OUT, yj - DOT_OUT, na) + around(XR, yj + DOT_OUT, yv - HALF, nd)    # SA and SD, which close while P3 is low
     return done(f, name, dict(
         crs=[vc, (XL, yj), (XR, yj), (XR, yv), (XA, yv), (XA, yt)],                           # the coarse current through the capacitor to V_REF
         fin=[vf, (XR, yj), (XL, yj), (XL, yv), (XA, yv), (XA, yt)],                           # the fine current through the turned capacitor to V_REF

@@ -378,7 +378,13 @@ x' = width − x.
 
 `palette/pins.json` holds the named pins of every symbol in this frame. `pins(symbol)` in
 `tools/render.py` returns them for a placed symbol, with its `left`, `top`, `flip` and `rot`
-applied. A layout script reads its pins from there and does not copy numbers. A symbol
+applied. A layout script reads its pins from there and does not copy numbers. `pins` also
+answers for a symbol that is not placed, such as `pins(dict(type='Capacitor'))`, which gives
+the distance between two pins before the symbol has a place. `reach(kind, pin)` in
+`tools/layout.py` returns how far the drawing of a symbol reaches from one of its pins to the
+left, to the right, up and down, with the line width, the flip and the turn. It is measured on
+the symbol SVG. Use it to stand a name 3 pt beside a body that has no lead there, such as the
+open blade of a Switch. `DOT_OUT` in `tools/layout.py` is the radius of a junction dot. A symbol
 without leads gets points on its outline: the Comp gets two input rows at the spacing of the
 Amp, the FD OpAm gets its inputs and outputs on the rows of its signs, and the PAD and the
 Box-X get the middle of each side. Update the file when the drawing of a symbol changes.

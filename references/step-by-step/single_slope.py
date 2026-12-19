@@ -35,10 +35,16 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import Figure, GAP, HALF, RING_OUT, STUB, box           # noqa: E402
+from layout import Figure, GAP, HALF, RING_OUT, STUB, box, reach    # noqa: E402
+from render import pins                                             # noqa: E402
 
 X1, YR = 70.0, 110.0                                                # column of the current source and the capacitor, row of the node ramp
 X2, XC = X1 + 70.0, X1 + 112.0                                      # column of the reset switch, input leads of the comparator
+# sizes from the palette: the pins of a symbol in its frame, and how far a drawing reaches from a pin
+CAP, SRC, FF, NODE = (pins(dict(type=kind)) for kind in ('Capacitor', 'Current Source', 'DFF QB', 'Voltage Node'))
+LEN = CAP['right'][0] - CAP['left'][0]                              # the capacitor from pin to pin
+SOURCE, PLATE = SRC['top'][0], CAP['left'][1]                       # from the axis of a current source and of a capacitor to the side of its frame
+BLADE = reach('Switch', 'left', rot=90)['right']                    # the open blade of a standing switch reaches this far to the right of the contacts
 
 
 def done(f, name, marks):
@@ -60,7 +66,7 @@ def build(name, title, closed):
     f.wire(src['top'], vdd)
     f.vdd('VD', vdd)
     f.wire(src['bottom'], (X1, YR))
-    f.label('I_REF', X1 - 17.57 - GAP, (src['top'][1] + src['bottom'][1]) / 2, 'right')
+    f.label('I_REF', X1 - SOURCE - GAP, (src['top'][1] + src['bottom'][1]) / 2, 'right')
 
     # reset switch from ramp to GND. Only this symbol differs between the states.
     sw = f.place('SW', 'Switch Closed' if closed else 'Switch', 'left', (X2, YR + STUB), rot=90)
@@ -68,17 +74,16 @@ def build(name, title, closed):
     f.wire((X2, YR), sw['left'])
     f.wire(sw['right'], (X2, yg))
     f.place('G2', 'GND', 'pin', (X2, yg))
-    f.label('~EN', X2 + 17.83 + GAP, (sw['left'][1] + sw['right'][1]) / 2)   # the open blade reaches 17.83 pt to the right of the contacts
+    f.label('~EN', X2 + BLADE + GAP, (sw['left'][1] + sw['right'][1]) / 2)
 
     # capacitor straight under the current source, in the middle between the row and the GND level (rules.md 26).
     # Its wires are 15.3 pt and not 13.5 pt, because the switch beside it is longer and both share one GND level.
-    length = 34.149 - 2.251
-    top = (X1, round(YR + (yg - YR - length) / 2, 4))
+    top = (X1, round(YR + (yg - YR - LEN) / 2, 4))
     cap = f.place('C', 'Capacitor', 'left', top, rot=90)
     f.wire((X1, YR), cap['left'])
     f.wire(cap['right'], (X1, yg))
     f.place('G1', 'GND', 'pin', (X1, yg))
-    f.label('C_RAMP', X1 - 10.25 - GAP, (cap['left'][1] + cap['right'][1]) / 2, 'right')
+    f.label('C_RAMP', X1 - PLATE - GAP, (cap['left'][1] + cap['right'][1]) / 2, 'right')
 
     # comparator: the held input on +, the ramp on -
     c = f.place('CMP', 'Comp Signs', 'in-', (XC, YR))
@@ -120,7 +125,7 @@ def counter(name):
     """The inside of the block Counter: a clock gate and a ripple counter of four flip-flops."""
     f = Figure(name, title='Single-Slope Converter, Counter', out=HERE)
     xa, yq = 0.0, 0.0                                               # input leads of the gate, row of the d and q pins
-    yk = round(yq + 34.986 - 11.677, 4)                             # row of the clk and qb pins
+    yk = round(yq + FF['clk'][1] - FF['d'][1], 4)                   # row of the clk and qb pins
     up = 9.0                                                        # from a q pin to the wire that rises to its terminal
     b = box('D_0')
     over = up + RING_OUT + GAP + b[1] + GAP + HALF                  # from a qb pin to the wire that returns to d, clear of the label D_k
@@ -128,7 +133,8 @@ def counter(name):
 
     # clock gate, with the gated clock straight into the first flip-flop. The palette draws the AND with its
     # output on the left, so it is flipped.
-    g = f.place('AND', 'AND', 'out', (xa + 45.38, yk), flip=True)
+    gate = pins(dict(type='AND', flip=True))
+    g = f.place('AND', 'AND', 'out', (xa + gate['out'][0] - gate['in1'][0], yk), flip=True)
     xt = xa - 24.0                                                  # the three input terminals stand in one column
     f.wire((xt, g['in1'][1]), g['in1'])
     f.terminal('TC', (xt, g['in1'][1]), (-1, 0), 'CMP')
@@ -139,7 +145,8 @@ def counter(name):
 
     # ripple counter: four flip-flops that each change at a rising edge of their clock
     ffs = [f.place('FF%d' % k, 'DFF QB', 'd', (round(xq + k * pitch, 4), yq)) for k in range(4)]
-    yo = round(yq - STUB - 3.244 + b[2] - GAP - HALF, 4)            # the returning wire runs 3 pt above the labels D_k
+    yc = yq - STUB - (NODE['bottom'][1] - NODE['centre'][1])        # centre of the rings D_k, whose wires arrive from below
+    yo = round(yc + b[2] - GAP - HALF, 4)                           # the returning wire runs 3 pt above the labels D_k
     yb = round(ffs[0]['r'][1] + 20.0, 4)                            # reset wire under the row: 20 pt, so that the bar of its label clears the label CLK
     for k, p in enumerate(ffs):
         xu = round(p['q'][0] + up, 4)
@@ -155,8 +162,8 @@ def counter(name):
     f.wire((xt, yb), (ffs[3]['r'][0], yb))
     f.terminal('TR', (xt, yb), (-1, 0), '~EN')
 
-    body = (7.56, 2.25, 51.57, 43.49)                               # outline of the DFF QB inside its frame: left, top, right, bottom
-    frames = [(p['d'][0] - 2.25, p['d'][1] - 11.677) for p in ffs]  # left and top of each flip-flop frame
+    body = (7.56, 2.25, 51.57, 43.49)                               # outline of the DFF QB inside its frame: left, top, right, bottom. The palette has no pin on it, so it is read from the symbol SVG
+    frames = [(p['d'][0] - FF['d'][0], p['d'][1] - FF['d'][1]) for p in ffs]   # left and top of each flip-flop frame
     return dict(done(f, name, dict(
         cmp=[((xt + g['in1'][0]) / 2, g['in1'][1])],                 # the middle of the wire from CMP, for its logic level
         ff=[(x + body[i], y + body[j]) for x, y in frames for i, j in ((0, 1), (2, 3))],   # two corners of each flip-flop outline

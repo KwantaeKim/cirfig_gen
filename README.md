@@ -380,7 +380,7 @@ makes, and they are just as useful for a slide you build by hand.
 | `references/step-by-step/` | The references for a step-by-step HTML page: `single_slope.html`, `dual_slope.html` and `triple_slope.html`, each with its step buttons, the schematic states it shows, the points it draws on, and the layout script that writes them |
 | `docs/` | The palette sheet shown in this README. `palette.py` lays out every symbol, renders the sheet through `tools/render.py` and rasterizes it on white |
 | `tools/render.py` | Turns a layout JSON into one SVG and checks it. Standard library only |
-| `tools/layout.py` | Helpers for a layout script: place a symbol by a named pin, add wires, terminals, supplies and labels, write the JSON and render it |
+| `tools/layout.py` | Helpers for a layout script: place a symbol by a named pin, add wires, terminals, supplies and labels, measure how far a symbol reaches from a pin, write the JSON and render it |
 | `tools/make_glyphs.py` | Builds the label letter outlines from a font on your computer |
 | `output/` | Generated figures: SVG, PNG preview and the editable JSON layout, with the layout and plot scripts in `output/build/` |
 

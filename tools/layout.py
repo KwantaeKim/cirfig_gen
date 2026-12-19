@@ -21,6 +21,10 @@ left, right, top and bottom, as the renderer measures it. terminal() returns the
 and the box of its label is the attribute label of that point. finish() writes the layout JSON and
 runs tools/render.py, which draws the SVG and prints its checks.
 
+A size of a symbol comes from the palette and is never typed into a script. pins() of
+tools/render.py gives the pins of a symbol, also of one that is not placed, and reach() gives how
+far its drawing reaches from a pin.
+
 Label text: "_" starts a subscript, which runs to the next "|" or space. "~" starts letters under a
 bar, which run to the next "|" or "_". Examples: "V_OUT", "C_1|/N", "~EN".
 """
@@ -38,6 +42,7 @@ GAP = 3.0                # pt between a label and what it names (rules.md 22, 23
 HALF = 1.5               # pt, half the wire width (rules.md 9)
 STUB = 13.5              # pt, the wire to a GND (rules.md 8)
 RING_OUT = 4.742         # pt from the centre of a Voltage Node to its outer edge
+DOT_OUT = R.DOT_D / 2    # pt from the centre of a junction dot to its edge (rules.md 15)
 if not os.path.exists(os.path.join(HERE, 'glyphs.json')):
     sys.exit('tools/glyphs.json is missing. Run: python3 tools/make_glyphs.py')
 G = json.load(open(os.path.join(HERE, 'glyphs.json')))
@@ -65,6 +70,19 @@ def box(text, size=None):
     if size:
         lab['size'] = size
     return R.label_glyphs(lab, G)[1]
+
+
+def reach(kind, pin, flip=False, rot=0):
+    """How far the drawing of a symbol reaches from one of its pins, line width included, as
+    dict(left=, right=, up=, down=) in pt. It is measured on the palette SVG with the flip and the
+    turn applied, so a script does not copy a size. Example: a name stands 3 pt to the right of
+    an open blade at x + reach('Switch', 'left', rot=90)['right'] + GAP."""
+    sym = dict(type=kind, left=0.0, top=0.0, flip=flip, rot=rot)
+    fig = R.Fig()
+    R.place_symbol(fig, sym, R.palette_table())
+    x, y = R.pins(sym)[pin]
+    xs, ys = [p[0] for p in fig.pts], [p[1] for p in fig.pts]
+    return dict(left=round(x - min(xs), 4), right=round(max(xs) - x, 4), up=round(y - min(ys), 4), down=round(max(ys) - y, 4))
 
 
 class Ring(tuple):

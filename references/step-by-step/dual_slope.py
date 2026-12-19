@@ -35,11 +35,16 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import Figure, GAP, STUB, box                           # noqa: E402
+from layout import DOT_OUT, Figure, GAP, STUB, box, reach           # noqa: E402
+from render import pins                                             # noqa: E402
 
 X1, YR = 70.0, 160.0                                                # column of the reference branch and the capacitor, row of the node int
 X2, XC = X1 + 84.0, X1 + 136.0                                      # column of the input branch, input leads of the comparator
-BLADE, SOURCE, DOT = 17.83, 17.57, 3.6                              # an open blade reaches this far to the right of the contacts, half the width of a current source, radius of a junction dot
+# sizes from the palette: the pins of a symbol in its frame, and how far a drawing reaches from a pin
+CAP, SRC = pins(dict(type='Capacitor')), pins(dict(type='Current Source'))
+LEN = CAP['right'][0] - CAP['left'][0]                              # the capacitor from pin to pin
+SOURCE, PLATE = SRC['top'][0], CAP['left'][1]                       # from the axis of a current source and of a capacitor to the side of its frame
+BLADE = reach('Switch', 'left', rot=90)['right']                    # the open blade of a standing switch reaches this far to the right of the contacts
 
 
 def mid(p, a, b):
@@ -83,13 +88,12 @@ def build(name, title, p1, p2):
     nin = f.label('I_IN', X2 - SOURCE - GAP, mid(sin, 'top', 'bottom'), 'right')
 
     # capacitor straight under the reference branch, in the middle between the row and the GND level (rules.md 26)
-    length = 34.149 - 2.251
-    top = (X1, round(YR + (yg - YR - length) / 2, 4))
+    top = (X1, round(YR + (yg - YR - LEN) / 2, 4))
     cap = f.place('C', 'Capacitor', 'left', top, rot=90)
     f.wire((X1, YR), cap['left'])
     f.wire(cap['right'], (X1, yg))
     f.place('G1', 'GND', 'pin', (X1, yg))
-    f.label('C_INT', X1 - 10.25 - GAP, mid(cap, 'left', 'right'), 'right')
+    f.label('C_INT', X1 - PLATE - GAP, mid(cap, 'left', 'right'), 'right')
 
     # comparator: the reference on +, the capacitor voltage on -
     c = f.place('CMP', 'Comp Signs', 'in-', (XC, YR))
@@ -119,8 +123,8 @@ def build(name, title, p1, p2):
     f.terminal('TE', en, (0, -1), 'P2', side=1)
 
     # a box around each branch with its names, from the edge of its junction dot outward
-    reference = [(0.0, 0.0), (n2[1] + 2.0, YR - DOT)]
-    inp = [(nin[0] - 2.0, YR + DOT), (n1[1] + 2.0, yg + 20.0)]
+    reference = [(0.0, 0.0), (n2[1] + 2.0, YR - DOT_OUT)]
+    inp = [(nin[0] - 2.0, YR + DOT_OUT), (n1[1] + 2.0, yg + 20.0)]
     return done(f, name, dict(
         ref=[vdd, cap['left']],                                      # the reference current into the capacitor
         inp=[cap['left'], (X1, YR), (X2, YR), (X2, yg)],             # the input current out of the capacitor to GND

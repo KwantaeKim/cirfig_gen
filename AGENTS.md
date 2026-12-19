@@ -21,8 +21,10 @@ When the user asks for a circuit, follow this workflow.
    reach, derive every pin from the offsets below, and let the wires follow from the pins.
    `tools/layout.py` has the helpers for this. Its `Figure` places a symbol by one of its
    named pins and returns all its pins, adds wires, dots, terminals, supplies, labels and
-   blocks, and `finish()` writes the JSON and renders it. The docstring at its top shows a
-   script.
+   blocks, and `finish()` writes the JSON and renders it. Each label helper returns the box
+   of the label it placed, and `terminal()` returns the centre of its ring with that box as
+   its attribute `label`. Take the edge of a placed label from there and do not rebuild it
+   from the text width. The docstring at its top shows a script.
    Keep the script as `output/build/<name>.py` and make later edits there, then rerun it.
 5. Render and check it, running from the repository root:
    `python3 tools/render.py "output/<name>.json"`

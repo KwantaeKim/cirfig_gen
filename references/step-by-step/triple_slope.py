@@ -46,7 +46,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import Figure, GAP, HALF, RING_OUT, STUB, box           # noqa: E402
+from layout import Figure, GAP, HALF, STUB, box                     # noqa: E402
 
 LEN = 34.149 - 2.251                                                # the capacitor from pin to pin
 XL, YR = 90.0, 160.0                                                # left leg of the bridge with the coarse branch above it, row of the node int
@@ -92,11 +92,12 @@ def build(name, title, p1, p2, p3):
         vdd = (x, round(src['top'][1] - STUB, 4))                  # the source has no lead, so a 13.5 pt wire brings VDD in from above
         f.wire(src['top'], vdd)
         f.vdd('V' + sid, vdd)
-        f.label(current, x + side * (SOURCE + GAP), mid(src, 'top', 'bottom'), 'left' if side > 0 else 'right')
-        f.label(phase, x + BLADE + GAP, mid(s, 'left', 'right'))
-        return vdd, (src['bottom'][1] + s['left'][1]) / 2          # the VDD end, and the height halfway between the source and the switch
-    vc = reference(XL, 'C', p2, 'I_REFC', 'P2', -1)[0]
-    vf, ys = reference(XR, 'F', p3, 'I_REFF', 'P3', 1)
+        ni = f.label(current, x + side * (SOURCE + GAP), mid(src, 'top', 'bottom'), 'left' if side > 0 else 'right')
+        np = f.label(phase, x + BLADE + GAP, mid(s, 'left', 'right'))
+        # the VDD end, the height halfway between the source and the switch, and the boxes of the two names
+        return vdd, (src['bottom'][1] + s['left'][1]) / 2, ni, np
+    vc, _, _, n2 = reference(XL, 'C', p2, 'I_REFC', 'P2', -1)
+    vf, ys, nf, n3 = reference(XR, 'F', p3, 'I_REFF', 'P3', 1)
 
     # the bridge below the row: P3 turns the capacitor around between the node int and V_REF.
     # All four blades hinge on the capacitor side. The names of the left leg stand on its left, because the capacitor
@@ -110,12 +111,12 @@ def build(name, title, p1, p2, p3):
         f.wire((x, yj), (x, round(yj + STUB, 4)))
         yv = round(b[1] + STUB, 4)                                 # height of the lower rail
         f.wire(b, (x, yv))
-        for text, y in ((upper[0], ya), (lower[0], yb)):
-            f.label(text, x + (BLADE + GAP if side > 0 else -CONTACT - GAP), y, 'left' if side > 0 else 'right')
+        names = [f.label(text, x + (BLADE + GAP if side > 0 else -CONTACT - GAP), y, 'left' if side > 0 else 'right')
+                 for text, y in ((upper[0], ya), (lower[0], yb))]
         f.dot((x, yj))
-        return yj, yv
-    yj, yv = leg(XL, 'A', ('~P3', not p3), ('P3', p3), -1)
-    leg(XR, 'B', ('P3', p3), ('~P3', not p3), 1)
+        return yj, yv, names                                       # the two heights, and the boxes of the two names
+    yj, yv, (na, nc) = leg(XL, 'A', ('~P3', not p3), ('P3', p3), -1)
+    _, _, (nb, nd) = leg(XR, 'B', ('P3', p3), ('~P3', not p3), 1)
     cap = f.place('C', 'Capacitor', 'left', (XL + ARM, yj))
     f.wire((XL, yj), cap['left'])
     f.wire(cap['right'], (XR, yj))
@@ -134,9 +135,8 @@ def build(name, title, p1, p2, p3):
     yg = round(sin['bottom'][1] + STUB, 4)
     f.wire(sin['bottom'], (X3, yg))
     f.place('G', 'GND', 'pin', (X3, yg))
-    f.label('P1', X3 + BLADE + GAP, y1)
-    f.label('I_IN', X3 + SOURCE + GAP, mid(sin, 'top', 'bottom'))    # on the right, clear of the switch names beside the right leg
-    b, xn, yn = box('I_IN'), X3 + SOURCE + GAP, mid(sin, 'top', 'bottom')   # the label I_IN begins at xn, centred on yn
+    n1 = f.label('P1', X3 + BLADE + GAP, y1)
+    nin = f.label('I_IN', X3 + SOURCE + GAP, mid(sin, 'top', 'bottom'))   # on the right, clear of the switch names beside the right leg
 
     # comparator: the reference on +, the capacitor voltage on -
     c = f.place('CMP', 'Comp Signs', 'in-', (XC, YR))
@@ -157,7 +157,7 @@ def build(name, title, p1, p2, p3):
     f.wire(o, (x0, o[1]))
     out = (round(x0 + w + STUB, 4), o[1])
     f.wire((x0 + w, o[1]), out)
-    ring = f.terminal('TO', out, (1, 0), 'D_OUT')
+    dout = f.terminal('TO', out, (1, 0), 'D_OUT').label             # the box of the label D_OUT
     xm = round(x0 + w / 2, 4)
     clk = (xm, round(o[1] + h + STUB, 4))
     f.wire((xm, o[1] + h), clk)
@@ -170,26 +170,24 @@ def build(name, title, p1, p2, p3):
     # A box around each branch with its names, from the edge of its junction dot outward. The fine branch takes two
     # boxes, a wide one for the source with its name and a narrower one for the switch, which keeps clear of the
     # label V_INT
-    name3 = box('~P3')[1] + 3.0                                      # room for the name of a bridge switch
-    coarse = [(0.0, 0.0), (XL + BLADE + GAP + box('P2')[1] + 2.0, YR - DOT)]
-    fine = [(XR - SOURCE - 2.0, 0.0), (XR + SOURCE + GAP + box('I_REFF')[1] + 2.0, ys),
-            (XR - SOURCE - 2.0, ys), (XR + BLADE + GAP + box('P3')[1] + 2.0, YR - DOT)]
-    inp = [(X3 - SOURCE - 2.0, YR + DOT), (X3 + BLADE + GAP + box('P1')[1] + 2.0, yg + 20.0)]
+    coarse = [(0.0, 0.0), (n2[1] + 2.0, YR - DOT)]
+    fine = [(XR - SOURCE - 2.0, 0.0), (nf[1] + 2.0, ys), (XR - SOURCE - 2.0, ys), (n3[1] + 2.0, YR - DOT)]
+    inp = [(X3 - SOURCE - 2.0, YR + DOT), (n1[1] + 2.0, yg + 20.0)]
 
-    def around(x, y0, y1, side):
-        """A box around a bridge switch with its name and its two wires, between the heights y0 and y1."""
-        return [(x - CONTACT - GAP - name3 if side < 0 else x - CONTACT - 1.0, y0),
-                (x + BLADE + 1.0 if side < 0 else x + BLADE + GAP + name3, y1)]
-    high = around(XR, YR + DOT, yj - DOT, 1) + around(XL, yj + DOT, yv - HALF, -1)    # SB and SC, which close while P3 is high
-    low = around(XL, YR + DOT, yj - DOT, -1) + around(XR, yj + DOT, yv - HALF, 1)     # SA and SD, which close while P3 is low
+    def around(x, y0, y1, label):
+        """A box around a bridge switch with its two wires, between the heights y0 and y1, and with its name, whose
+        box is label."""
+        return [(min(label[0] - 3.0, x - CONTACT - 1.0), y0), (max(label[1] + 3.0, x + BLADE + 1.0), y1)]
+    high = around(XR, YR + DOT, yj - DOT, nb) + around(XL, yj + DOT, yv - HALF, nc)   # SB and SC, which close while P3 is high
+    low = around(XL, YR + DOT, yj - DOT, na) + around(XR, yj + DOT, yv - HALF, nd)    # SA and SD, which close while P3 is low
     return done(f, name, dict(
         crs=[vc, (XL, yj), (XR, yj), (XR, yv), (XA, yv), (XA, yt)],                           # the coarse current through the capacitor to V_REF
         fin=[vf, (XR, yj), (XL, yj), (XL, yv), (XA, yv), (XA, yt)],                           # the fine current through the turned capacitor to V_REF
         inp=[(XA, yt), (XA, yv), (XR, yv), (XR, yj), (XL, yj), (XL, YR), (X3, YR), (X3, yg)],   # the input current out of the capacitor to GND
         cmp=[((o[0] + x0) / 2, o[1])],                                                        # the middle of the comparator output wire, for its logic level
-        out=[(ring[0] + RING_OUT + GAP + box('D_OUT')[1], o[1])],                             # the right edge of the D_OUT label, for the count
+        out=[(dout[1], o[1])],                                                                # the right edge of the D_OUT label, for the count
         rest=([] if p1 else inp) + ([] if p2 else coarse) + (low if p3 else fine + high),     # the branches and the bridge switches that rest in this state
-        tag=[(xn - 1.5, yn + b[2] - 1.5), (xn + b[1] + 1.5, yn + b[3] + 1.5)]))               # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
+        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)]))                    # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
 
 
 states = dict(triple_slope_idle=build('triple_slope_idle', 'Triple-Slope Converter, Idle', p1=False, p2=False, p3=False),

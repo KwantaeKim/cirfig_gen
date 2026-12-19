@@ -16,8 +16,10 @@ Run the script from the repository root:
 
 A symbol is placed by the point that one of its named pins must reach (palette/pins.json). place()
 returns all its pins, so the wires follow from the pins and every wire end lands on one. The label
-helpers keep the 3 pt gaps of rules.md. finish() writes the layout JSON and runs tools/render.py,
-which draws the SVG and prints its checks.
+helpers keep the 3 pt gaps of rules.md. Each returns the box (x0, x1, y0, y1) of the label it placed:
+left, right, top and bottom, as the renderer measures it. terminal() returns the centre of its ring,
+and the box of its label is the attribute label of that point. finish() writes the layout JSON and
+runs tools/render.py, which draws the SVG and prints its checks.
 
 Label text: "_" starts a subscript, which runs to the next "|" or space. "~" starts letters under a
 bar, which run to the next "|" or "_". Examples: "V_OUT", "C_1|/N", "~EN".
@@ -65,6 +67,12 @@ def box(text, size=None):
     return R.label_glyphs(lab, G)[1]
 
 
+class Ring(tuple):
+    """The centre (x, y) of a placed Voltage Node. label is the box of the label beside the ring, or
+    None for a ring without a label."""
+    label = None
+
+
 class Figure:
     def __init__(self, name, title=None, out=None, frame=None, rotate=0):
         """name is the file name without its ending, and out is the folder, output/ by default."""
@@ -87,12 +95,13 @@ class Figure:
         """Voltage Node whose ring touches the wire end (rules.md 16). `way` is the direction in which
         the wire runs into it: (1, 0) right, (-1, 0) left, (0, 1) down, (0, -1) up. `text` is its label,
         3 pt beside the ring (rules.md 23): on the outer side of a lying wire, or on `side`, +1 for the
-        right and -1 for the left. Returns the centre of the ring."""
+        right and -1 for the left. Returns the centre of the ring, a point whose attribute label
+        holds the box of the label."""
         pin = {(1, 0): 'left', (-1, 0): 'right', (0, 1): 'top', (0, -1): 'bottom'}[tuple(way)]
-        c = self.place(sid, 'Voltage Node', pin, end)['centre']
+        c = Ring(self.place(sid, 'Voltage Node', pin, end)['centre'])
         if text:
             side = side or way[0] or 1
-            self.label(text, c[0] + side * (RING_OUT + GAP), c[1], 'left' if side > 0 else 'right')
+            c.label = self.label(text, c[0] + side * (RING_OUT + GAP), c[1], 'left' if side > 0 else 'right')
         return c
 
     def gnd(self, sid, pin):
@@ -129,29 +138,31 @@ class Figure:
 
     # ---- labels ----------------------------------------------------------------------------
     def label(self, text, x, y, align='left', size=None):
-        """Label with its left or right edge at x and its capitals centred on y."""
+        """Label with its left or right edge at x and its capitals centred on y. Returns its box
+        (x0, x1, y0, y1): left, right, top and bottom, as the renderer measures it."""
         lab = dict(runs=runs(text), x=round(x, 4), y=round(y, 4), align=align)
         if size:
             lab['size'] = size
         self.labels.append(lab)
+        return R.label_glyphs(lab, G)[1]
 
     def beside(self, text, x, y, side=1):
         """Label 3 pt from a vertical wire or lead at x, centred on y: a device label (rules.md 22) or
         the name of a node (rules.md 31). side is +1 for the right and -1 for the left."""
-        self.label(text, x + side * (HALF + GAP), y, 'left' if side > 0 else 'right')
+        return self.label(text, x + side * (HALF + GAP), y, 'left' if side > 0 else 'right')
 
     def above(self, text, x, y):
         """Name of a node 3 pt above a horizontal wire at y, with its left edge at x (rules.md 31)."""
-        self.label(text, x, y - HALF - GAP - box(text)[3])
+        return self.label(text, x, y - HALF - GAP - box(text)[3])
 
     def below(self, text, x, y):
         """Label 3 pt below a horizontal wire at y, with its left edge at x."""
-        self.label(text, x, y + HALF + GAP - box(text)[2])
+        return self.label(text, x, y + HALF + GAP - box(text)[2])
 
     def centred(self, text, xc, y):
         """Label centred across on xc, with its capitals centred on y."""
         b = box(text)
-        self.label(text, xc - (b[1] - b[0]) / 2, y)
+        return self.label(text, xc - (b[1] - b[0]) / 2, y)
 
     # ---- output ----------------------------------------------------------------------------
     def finish(self):

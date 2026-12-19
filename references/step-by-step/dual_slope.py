@@ -35,7 +35,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'tools')))
-from layout import Figure, GAP, RING_OUT, STUB, box                 # noqa: E402
+from layout import Figure, GAP, STUB, box                           # noqa: E402
 
 X1, YR = 70.0, 160.0                                                # column of the reference branch and the capacitor, row of the node int
 X2, XC = X1 + 84.0, X1 + 136.0                                      # column of the input branch, input leads of the comparator
@@ -69,7 +69,7 @@ def build(name, title, p1, p2):
     f.wire(src['top'], vdd)
     f.vdd('VD', vdd)
     f.label('I_REF', X1 - SOURCE - GAP, mid(src, 'top', 'bottom'), 'right')
-    f.label('P2', X1 + BLADE + GAP, mid(s2, 'left', 'right'))
+    n2 = f.label('P2', X1 + BLADE + GAP, mid(s2, 'left', 'right'))  # the box of the name P2
 
     # input branch below the row: the switch P1, and the input current to GND
     s1 = f.place('S1', 'Switch Closed' if p1 else 'Switch', 'left', (X2, YR + STUB), rot=90)
@@ -79,9 +79,8 @@ def build(name, title, p1, p2):
     yg = round(sin['bottom'][1] + STUB, 4)                          # GND level of both branches
     f.wire(sin['bottom'], (X2, yg))
     f.place('G2', 'GND', 'pin', (X2, yg))
-    f.label('P1', X2 + BLADE + GAP, mid(s1, 'left', 'right'))
-    f.label('I_IN', X2 - SOURCE - GAP, mid(sin, 'top', 'bottom'), 'right')
-    b, xn, yn = box('I_IN'), X2 - SOURCE - GAP, mid(sin, 'top', 'bottom')   # the label I_IN ends at xn, centred on yn
+    n1 = f.label('P1', X2 + BLADE + GAP, mid(s1, 'left', 'right'))  # the boxes of the names P1 and I_IN
+    nin = f.label('I_IN', X2 - SOURCE - GAP, mid(sin, 'top', 'bottom'), 'right')
 
     # capacitor straight under the reference branch, in the middle between the row and the GND level (rules.md 26)
     length = 34.149 - 2.251
@@ -110,7 +109,7 @@ def build(name, title, p1, p2):
     f.wire(o, (x0, o[1]))
     out = (round(x0 + w + STUB, 4), o[1])
     f.wire((x0 + w, o[1]), out)
-    ring = f.terminal('TO', out, (1, 0), 'D_OUT')
+    dout = f.terminal('TO', out, (1, 0), 'D_OUT').label             # the box of the label D_OUT
     xm = round(x0 + w / 2, 4)
     clk = (xm, round(o[1] + h + STUB, 4))
     f.wire((xm, o[1] + h), clk)
@@ -120,15 +119,15 @@ def build(name, title, p1, p2):
     f.terminal('TE', en, (0, -1), 'P2', side=1)
 
     # a box around each branch with its names, from the edge of its junction dot outward
-    reference = [(0.0, 0.0), (X1 + BLADE + GAP + box('P2')[1] + 2.0, YR - DOT)]
-    inp = [(X2 - SOURCE - GAP - box('I_IN')[1] - 2.0, YR + DOT), (X2 + BLADE + GAP + box('P1')[1] + 2.0, yg + 20.0)]
+    reference = [(0.0, 0.0), (n2[1] + 2.0, YR - DOT)]
+    inp = [(nin[0] - 2.0, YR + DOT), (n1[1] + 2.0, yg + 20.0)]
     return done(f, name, dict(
         ref=[vdd, cap['left']],                                      # the reference current into the capacitor
         inp=[cap['left'], (X1, YR), (X2, YR), (X2, yg)],             # the input current out of the capacitor to GND
         cmp=[((o[0] + x0) / 2, o[1])],                               # the middle of the comparator output wire, for its logic level
-        out=[(ring[0] + RING_OUT + GAP + box('D_OUT')[1], o[1])],    # the right edge of the D_OUT label, for the count
+        out=[(dout[1], o[1])],                                       # the right edge of the D_OUT label, for the count
         rest=([] if p2 else reference) + ([] if p1 else inp),        # the branches that rest in this state
-        tag=[(xn - b[1] - 1.5, yn + b[2] - 1.5), (xn + 1.5, yn + b[3] + 1.5)]))   # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
+        tag=[(nin[0] - 1.5, nin[2] - 1.5), (nin[1] + 1.5, nin[3] + 1.5)]))   # two corners of a box around the label I_IN, which the page shows in the colour of the input while P1 is high
 
 
 states = dict(dual_slope_idle=build('dual_slope_idle', 'Dual-Slope Converter, Idle', p1=False, p2=False),

@@ -382,6 +382,7 @@ makes, and they are just as useful for a slide you build by hand.
 | `tools/render.py` | Turns a layout JSON into one SVG and checks it. Standard library only |
 | `tools/layout.py` | Helpers for a layout script: place a symbol by a named pin, add wires, terminals, supplies and labels, measure how far a symbol reaches from a pin, write the JSON and render it |
 | `tools/make_glyphs.py` | Builds the label letter outlines from a font on your computer |
+| `tools/safari_shot.swift` | Saves a screenshot of an HTML page as Safari shows it in a window on the screen. For the step-by-step pages, macOS only |
 | `output/` | Generated figures: SVG, PNG preview and the editable JSON layout, with the layout and plot scripts in `output/build/` |
 
 ## Fonts
@@ -412,6 +413,8 @@ python3 tools/make_glyphs.py <bold-italic font file> <bold font file>
 - Arial Narrow or Liberation Sans Narrow installed, for the intended look.
 - A PNG previewer for the agent to look at its work: `qlmanage` (built into macOS) or
   `rsvg-convert`.
+- For the step-by-step pages: a headless browser, and on macOS the Xcode command line tools
+  (`swiftc`) for `tools/safari_shot.swift`.
 - For the plots: a Python with numpy, pandas, scipy and matplotlib.
 
 ## License

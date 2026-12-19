@@ -289,6 +289,20 @@ circuit on a page.
 - Take a screenshot of the page with a headless browser at several steps and look at each:
   at least one step per state, and the steps before and after every event. A hash such as
   `#single-13` opens the page at that step.
+- Look at the same steps in Safari too, in a window on the screen. A headless browser and an
+  off-screen snapshot of the Safari engine both draw a page correctly that Safari then shows
+  with parts missing, such as the vertical line of a + sign in a picture behind a mask.
+  `tools/safari_shot.swift` opens the page in such a window and saves what the screen shows:
+
+  ```
+  swiftc -O tools/safari_shot.swift -o output/build/safari_shot
+  output/build/safari_shot references/step-by-step/single_slope.html output/build/single-13.png single-13
+  ```
+
+  The third argument is the hash of the step, and a width and a height of the window may follow.
+
+  It runs on macOS with the Xcode command line tools. Without them, ask the user to open the
+  page in Safari and say so in the reply.
 
 Keep the page, a copy of `steps.js` and `steps.css`, its schematic states, its marks file and
 the layout script together in one folder, `output/<name>/`, because the page loads the other

@@ -398,6 +398,16 @@ These rules hold for every transition:
 - A transition starts only on a button or on Play. It also plays when the system asks for
   reduced motion, because it carries the explanation of the step.
 
+A transition uses only the techniques of the reference, which are checked in Safari:
+
+- A moving part shows through a clip path: the graph, the rows right of the y-axis, and the
+  new traces up to the running time. Never use a mask, as for the grey parts above.
+- A trace that the zoom stretches keeps its line width through
+  `vector-effect="non-scaling-stroke"`.
+- A glow is a pair of wider, translucent lines under a line. A filter is not checked in
+  Safari, so do not use one without looking at the result there.
+- Everything else is a transform or an opacity on a group.
+
 ## Layout JSON
 
 ```json

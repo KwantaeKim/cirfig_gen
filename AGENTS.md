@@ -308,7 +308,9 @@ circuit on a page.
   buttons keep their place when the number grows. A Play button runs through the steps. The
   whole figure is drawn from the step number, so any step can be opened directly.
 - The waveforms stand beside the circuit and are drawn only up to the selected moment. Each
-  trace carries the name that its node or terminal has in the schematic.
+  trace carries the name that its node, its terminal or its Current Arrow has in the
+  schematic. That name is a symbol and never a formula. The current through a feedback
+  resistor R_F is I_F, and not I_PD − I_DAC, also where it is that difference.
 - Traces with one unit share one graph. The graph has a y-axis at its left edge, with a tick
   and its number for every value and the unit over the top number, and its time axis lies on
   the zero of the y-axis. `yaxis()` in `steps.js` draws both. Do not stack several graphs

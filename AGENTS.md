@@ -309,6 +309,12 @@ circuit on a page.
   whole figure is drawn from the step number, so any step can be opened directly.
 - The waveforms stand beside the circuit and are drawn only up to the selected moment. Each
   trace carries the name that its node or terminal has in the schematic.
+- Traces with one unit share one graph. The graph has a y-axis at its left edge, with a tick
+  and its number for every value and the unit over the top number, and its time axis lies on
+  the zero of the y-axis. `yaxis()` in `steps.js` draws both. Do not stack several graphs
+  that have no axis of their own, because the reader cannot tell where each of them starts.
+  A logic signal, such as a clock or a bit, is a row under the graph with its name at its
+  left end.
 - No step falls on an event. In `single_slope.html` the clock rises at every whole period, EN
   and the crossing fall on half periods, and each step shows the circuit a quarter period
   after its clock edge.

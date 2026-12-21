@@ -315,6 +315,9 @@ circuit on a page.
   that have no axis of their own, because the reader cannot tell where each of them starts.
   A logic signal, such as a clock or a bit, is a row under the graph with its name at its
   left end.
+- A graph has no legend. Each trace carries its name right beside it, in the colour of the
+  trace: at the end of a line, or inside a bar or an area. A name that moves with the end of
+  its trace gets a box in the background colour behind it, so that no grid line crosses it.
 - No step falls on an event. In `single_slope.html` the clock rises at every whole period, EN
   and the crossing fall on half periods, and each step shows the circuit a quarter period
   after its clock edge.

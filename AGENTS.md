@@ -355,6 +355,26 @@ Keep the page, a copy of `steps.js` and `steps.css`, its schematic states, its m
 the layout script together in one folder, `output/<name>/`, because the page loads the other
 files by relative path.
 
+### A transition between two steps
+
+A step is drawn at once. The exception is a step that changes the scale of a graph, such as
+the step between two phases whose currents differ by a factor of a hundred. Drawn at once,
+the new graph looks like another graph, and the reader cannot see that it shows a part of
+the old one. Such a step plays a transition that zooms the axis in. `zoom_incremental.html`
+does this between clock 9 and clock 10, where the y-axis goes from 32 µA to 1 µA for each
+tick. Do not animate a step that keeps its scale.
+
+The transition shows one change after the other, in this order:
+
+1. A band marks the range of the old graph that the new graph will show.
+2. The axis zooms in continuously. The band grows into the whole graph, the ticks move
+   apart and finer ticks fade in between them, and the traces outside the range leave the
+   graph through its edge.
+3. The time axis moves on, when the new phase starts its own time. The traces slide out
+   under the y-axis, and the circuit, the rows and the captions change into those of the
+   new phase.
+4. The time of the new phase runs up to the moment of the new step.
+
 ## Layout JSON
 
 ```json

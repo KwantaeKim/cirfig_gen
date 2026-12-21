@@ -29,4 +29,5 @@ svg text{font-family:inherit}
 .lab{font-size:16px;font-weight:700}
 .num{font-size:14px;font-weight:700}
 .axis{font-size:15px;font-weight:600;fill:var(--ink-2)}
+.tick{font-size:14px;fill:var(--ink-2)}
 .big{font-size:27px;font-weight:800}

@@ -30,6 +30,22 @@ const path = (parent, pts, attrs) => el('path', Object.assign({d: poly(pts), fil
 const line = (parent, x1, y1, x2, y2, attrs) => el('line', Object.assign({x1, y1, x2, y2, 'stroke-width': 1.5}, attrs), parent);
 const dot = (parent, x, y, r, colour) => el('circle', {cx: x, cy: y, r, fill: colour, stroke: '#fff', 'stroke-width': 2}, parent);
 
+/* The axes of a graph. The y-axis stands at the left edge x0, with a tick and its number for every value of ticks
+   and the unit over the top number. Y maps a value to the page. The time axis runs from x0 to x1 on the zero of the
+   y-axis, or on its lowest tick when the ticks do not hold zero, and a grid line runs along every other tick.
+   Draw the axes before the traces, so that the traces lie over the grid lines. */
+function yaxis(parent, x0, x1, Y, ticks, unit) {
+  const lo = Math.min(...ticks), hi = Math.max(...ticks), base = lo <= 0 && hi >= 0 ? 0 : lo;
+  ticks.forEach(v => {
+    if (v !== base) line(parent, x0, Y(v), x1, Y(v), {stroke: C.rule, 'stroke-width': 1});
+    line(parent, x0 - 5, Y(v), x0, Y(v), {stroke: C.ink2});
+    txt(parent, x0 - 9, Y(v) + 5, String(v).replace('-', '−'), 'tick', {'text-anchor': 'end'});
+  });
+  txt(parent, x0 - 9, Y(hi) - 17, unit, 'tick', {'text-anchor': 'end'});
+  line(parent, x0, Y(hi), x0, Y(lo), {stroke: C.ink2});
+  line(parent, x0, Y(base), x1, Y(base), {stroke: C.ink2});
+}
+
 /* The pictures of a circuit: one SVG per state at the same place, so nothing moves when the state changes.
    states is the table CIR of the marks file, with the viewBox and the marks of each state, and P maps a point of a
    picture, in pt, to the page. Each SVG is shown as the renderer wrote it. The page draws on two layers, under and

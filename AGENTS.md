@@ -250,8 +250,8 @@ circuit on a page.
 
 - The pages share two files. `steps.css` holds the look of a page and its colour code.
   `steps.js` holds the same colours, the helpers that draw on the SVG, `pictures()`, which
-  shows the states and the layers under and over them, and `stepper()`, which runs the
-  buttons. A page holds only its own figure: the place of the circuit, the waveforms and a
+  shows the states and the layers under and over them, `yaxis()`, which draws the axes of a
+  graph, and `stepper()`, which runs the buttons. A page holds only its own figure: the place of the circuit, the waveforms and a
   function `draw(step)`. Start a new page from the closest reference, and change the two
   shared files only for something that every page needs.
 - One schematic per state of the circuit. The states differ only in the symbols that a phase

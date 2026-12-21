@@ -20,8 +20,10 @@ When the user asks for a circuit, follow this workflow.
    short Python script instead of typing them: place each symbol by the point its lead must
    reach, derive every pin from the offsets below, and let the wires follow from the pins.
    `tools/layout.py` has the helpers for this. Its `Figure` places a symbol by one of its
-   named pins and returns all its pins, adds wires, dots, terminals, supplies, labels and
-   blocks, and `finish()` writes the JSON and renders it. Each label helper returns the box
+   named pins and returns all its pins, adds wires, dots, terminals, supplies, labels,
+   blocks and current arrows, and `finish()` writes the JSON and renders it. `arrow()` places
+   a Current Arrow beside a wire or a device body with the name of its current (rule 28) and
+   returns the box around both. Each label helper returns the box
    of the label it placed, and `terminal()` returns the centre of its ring with that box as
    its attribute `label`. Take the edge of a placed label from there and do not rebuild it
    from the text width. The docstring at its top shows a script.
@@ -298,7 +300,9 @@ circuit on a page.
   waveforms, in the states in which the current flows: the layout script sets `"colour"` on
   the symbol and `colour=` on the label. In the other states both are black, and the box of
   the mark `rest` holds them, so the page shows them in grey. The page draws no arrow of
-  its own on a wire.
+  its own on a wire. `arrow()` of a `Figure` in `tools/layout.py` places the arrow and its
+  name with their gaps, gives both the colour of its `colour=` and returns the box around
+  them, which serves as their part of the mark `rest`.
 - A left and a right button select the step, and the label between them names what a step
   is, such as Clock. The step number is written with two digits, such as Clock 01, so the
   buttons keep their place when the number grows. A Play button runs through the steps. The

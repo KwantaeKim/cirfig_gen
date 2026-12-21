@@ -186,6 +186,45 @@ class Figure:
         b = box(text)
         return self.label(text, xc - (b[1] - b[0]) / 2, y, colour=colour)
 
+    # ---- currents --------------------------------------------------------------------------
+    def arrow(self, sid, at, way, side=1, text=None, edge=HALF, colour=None):
+        """Current Arrow beside a wire or a device body, with the name of its current on its outer
+        side (rules.md 28). `at` is a point on the wire, or on the line of the leads of the device,
+        and the middle of the arrow lies beside it. `way` is the direction in which the current
+        counts as positive: (0, 1) down, (0, -1) up, (1, 0) right, (-1, 0) left. `side` is the side
+        on which the arrow stands: +1 for the right of a standing wire or below a lying one, -1 for
+        the left or above. `edge` is how far the wire or the body reaches from `at` towards the
+        arrow: half the wire width, or reach() of the device for an arrow beside its body. The head
+        keeps 3 pt from that edge, and the name `text` keeps 3 pt from the arrow. colour, written
+        as '#rrggbb', is for the arrow and the name on a step-by-step HTML page (rules.md 17).
+        Returns the box (x0, x1, y0, y1) around the arrow and its name."""
+        way = tuple(way)
+        sym = dict(id=sid, type='Current Arrow' if way == (0, 1) else 'Current Arrow H', left=0.0, top=0.0,
+                   flip=way in ((-1, 0), (0, -1)))
+        if way == (0, -1):
+            sym['rot'] = 90                         # the lying arrow, flipped and turned, points up
+        fig = R.Fig()
+        R.place_symbol(fig, sym, R.palette_table())
+        xs, ys = [p[0] for p in fig.pts], [p[1] for p in fig.pts]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)   # the drawing of the arrow in its own frame
+        if way[1]:                                  # a standing arrow, beside a standing wire
+            dx, dy = at[0] + side * (edge + GAP) - (x0 if side > 0 else x1), at[1] - (y0 + y1) / 2
+        else:                                       # a lying arrow, over or under a lying wire
+            dx, dy = at[0] - (x0 + x1) / 2, at[1] + side * (edge + GAP) - (y0 if side > 0 else y1)
+        sym['left'], sym['top'] = round(dx, 4), round(dy, 4)
+        if colour:
+            sym['colour'] = colour
+        self.symbols.append(sym)
+        x0, x1, y0, y1 = x0 + dx, x1 + dx, y0 + dy, y1 + dy
+        if text:
+            if way[1]:
+                b = self.label(text, (x1 if side > 0 else x0) + side * GAP, at[1], 'left' if side > 0 else 'right', colour=colour)
+            else:
+                t = box(text)
+                b = self.centred(text, at[0], y1 + GAP - t[2] if side > 0 else y0 - GAP - t[3], colour=colour)
+            x0, x1, y0, y1 = min(x0, b[0]), max(x1, b[1]), min(y0, b[2]), max(y1, b[3])
+        return round(x0, 4), round(x1, 4), round(y0, 4), round(y1, 4)
+
     # ---- output ----------------------------------------------------------------------------
     def finish(self):
         """Write <name>.json into the output folder, render <name>.svg beside it and print the

@@ -82,16 +82,29 @@ function pictures(svg, states, P) {
   return {under, over, show};
 }
 
-/* The Play button and the left and right buttons of the figure fig, for the steps 0 to n. draw(step) draws one
-   step. Play shows one step every ms milliseconds and rests on the last one before it starts again. The left button
-   goes one step back and the right button one step on, and either one stops Play. The step number is written with
-   two digits, so the buttons keep their place. The hash #<id of the figure>-7 opens step 7, which is how a preview
-   of one step is taken. */
+/* The Play button and the left and right buttons of the figure fig, for the steps 0 to n. draw(step, from) draws
+   one step. Play shows one step every ms milliseconds and rests on the last one before it starts again. The left
+   button goes one step back and the right button one step on, and either one stops Play. The step number is
+   written with two digits, so the buttons keep their place. The hash #<id of the figure>-7 opens step 7, which is
+   how a preview of one step is taken.
+   from is the step that the figure showed before, and -1 for the first drawing. A page that plays a transition
+   between two steps reads it there. Such a draw returns the transition, an object {ms, stop}: Play waits ms
+   milliseconds longer before the next step, and the buttons call stop() before they draw another step. A draw
+   without a transition returns nothing. */
 function stepper(fig, n, ms, draw) {
   const btn = fig.querySelector('button'), [prev, next] = fig.querySelectorAll('.step'), out = fig.querySelector('output');
-  let s = 0, t = 0, on = false;
-  const set = k => { s = Math.max(0, Math.min(n, k)); out.textContent = String(s).padStart(2, '0'); prev.disabled = s === 0; next.disabled = s === n; draw(s); };
-  const run = () => { t = setTimeout(() => { set((s + 1) % (n + 1)); run(); }, s === n ? 2200 : ms); };
+  let s = -1, t = 0, on = false, move = null;
+  const set = k => {
+    const from = s;
+    s = Math.max(0, Math.min(n, k));
+    out.textContent = String(s).padStart(2, '0');
+    prev.disabled = s === 0;
+    next.disabled = s === n;
+    if (move) move.stop();
+    move = draw(s, from) || null;
+    return move ? move.ms : 0;
+  };
+  const run = more => { t = setTimeout(() => run(set((s + 1) % (n + 1))), (s === n ? 2200 : ms) + (more || 0)); };
   const play = k => { on = k; clearTimeout(t); btn.textContent = k ? 'Pause' : 'Play'; if (k) run(); };
   btn.addEventListener('click', () => play(!on));
   prev.addEventListener('click', () => { play(false); set(s - 1); });

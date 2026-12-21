@@ -375,6 +375,29 @@ The transition shows one change after the other, in this order:
    new phase.
 4. The time of the new phase runs up to the moment of the new step.
 
+These rules hold for every transition:
+
+- It starts on the drawing of the step before and ends exactly on the drawing of the step
+  after. The page builds both drawings and moves their parts, so its draw functions return
+  the groups that they drew, as `search()` and `fine()` of the reference do. The transition
+  adds only the band and a magnifier at its end, and both are gone before it ends.
+- The step back plays it backward. A step that is opened directly, or reached from any
+  other step, is drawn at once. `stepper()` passes the step before to the draw function for
+  this, and `animate()` runs the frames. Play waits until the transition has ended.
+- What carries over keeps a mark with its value the whole time. In the reference the 0.4 µA
+  is a line with a label, then a bar that grows under that label, then the bar with a tick
+  for its value on the new y-axis.
+- What both steps share stays in place and never fades, such as the row of the clock and
+  the time axis. Give the rows the same heights in both phases for this.
+- Where a name takes the place of another, the old name fades out before the new one fades
+  in, because two names over each other cannot be read. No element fades out and then in
+  again (see Transitions above).
+- The circuit changes through `mix()` of `pictures()`. The picture of the later state
+  appears over the earlier one, and the earlier one fades after it. The parts that both
+  states share keep their full strength, and only the parts that differ change.
+- A transition starts only on a button or on Play. It also plays when the system asks for
+  reduced motion, because it carries the explanation of the step.
+
 ## Layout JSON
 
 ```json

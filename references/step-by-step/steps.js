@@ -1,7 +1,8 @@
 'use strict';
 /* Shared by the step-by-step pages: the colour code, the helpers that draw on the SVG, the pictures of the states
-   with their resting parts in grey, and the step buttons. A page loads steps.css, its marks file and this file, and
-   then draws its own figure in a function draw(step). Copy this file and steps.css with the page. */
+   with their resting parts in grey, the transition between two steps, and the step buttons. A page loads
+   steps.css, its marks file and this file, and then draws its own figure in a function draw(step). Copy this file
+   and steps.css with the page. */
 const NS = 'http://www.w3.org/2000/svg';
 /* The colour code, as in steps.css: sig for the input, fix for what the circuit itself adds, bad for an error and
    mute for idle parts. zoom and rule are the fill and the outline of a zoom-in area. */
@@ -49,8 +50,11 @@ function yaxis(parent, x0, x1, Y, ticks, unit) {
 /* The pictures of a circuit: one SVG per state at the same place, so nothing moves when the state changes.
    states is the table CIR of the marks file, with the viewBox and the marks of each state, and P maps a point of a
    picture, in pt, to the page. Each SVG is shown as the renderer wrote it. The page draws on two layers, under and
-   over the pictures. Returns {under, over, show}. show(name) empties both layers, shows the picture of that state
-   alone and returns its marks.
+   over the pictures. Returns {under, over, show, mix}. show(name) empties both layers, shows the picture of that
+   state alone and returns its marks. mix({name: opacity, ...}) is for a transition between two states: it shows
+   the pictures of the named states over each other at these opacities and leaves the layers as they are. A later
+   state of the table lies over an earlier one. Let the later picture appear first and the earlier one fade after
+   it, so the parts that both share keep their full strength the whole time.
 
    A part that rests in a state is grey. The mark rest of the state holds a box around each such part, as two
    corners. The picture of the state is shown twice: at full strength outside the boxes, and at 28 % inside them,
@@ -74,19 +78,46 @@ function pictures(svg, states, P) {
     el('image', Object.assign({'clip-path': `url(#${name}-rest)`, opacity: .28}, at), pics[name]);
   }
   const over = el('g', {}, svg);
+  const mix = parts => { for (const k in pics) { pics[k].setAttribute('visibility', k in parts ? 'visible' : 'hidden'); pics[k].setAttribute('opacity', k in parts ? parts[k] : 1); } };
   const show = name => {
     under.textContent = over.textContent = '';
-    for (const k in pics) pics[k].setAttribute('visibility', k === name ? 'visible' : 'hidden');
+    mix({[name]: 1});
     return states[name].marks;
   };
-  return {under, over, show};
+  return {under, over, show, mix};
 }
+
+/* A transition between two steps of a figure. frame(p) draws the figure at the progress p, which runs from 0, the
+   drawing of the step before, to 1, the drawing of the step after. animate() draws the first frame at once and
+   then one frame for every refresh of the screen, for ms milliseconds. At the end it calls done(), which draws the
+   step itself. With back it runs from 1 to 0, for the step back. It returns the transition {ms, stop}, which the
+   draw function of the page returns to stepper().
+   frame() reads only p and never the clock, so one frame can be drawn alone: stepper() opens the transition into
+   step 10 at p = 0.45 for the hash #<id of the figure>-10@0.45 and holds it there. */
+function animate(ms, frame, done, back) {
+  if (animate.hold != null) { frame(animate.hold); return {ms: 0, stop() {}}; }
+  let t0, id;
+  const tick = t => {
+    if (t0 === undefined) t0 = t;
+    const p = Math.min(1, (t - t0) / ms);
+    if (p === 1) return done();
+    frame(back ? 1 - p : p);
+    id = requestAnimationFrame(tick);
+  };
+  frame(back ? 1 : 0);
+  id = requestAnimationFrame(tick);
+  return {ms, stop: () => cancelAnimationFrame(id)};
+}
+/* For a frame function: part(p, a, b) is how far p has come on its way from a to b, from 0 to 1, and ease() lets
+   a movement start and end slowly. */
+const part = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))), ease = x => x * x * (3 - 2 * x);
 
 /* The Play button and the left and right buttons of the figure fig, for the steps 0 to n. draw(step, from) draws
    one step. Play shows one step every ms milliseconds and rests on the last one before it starts again. The left
    button goes one step back and the right button one step on, and either one stops Play. The step number is
    written with two digits, so the buttons keep their place. The hash #<id of the figure>-7 opens step 7, which is
-   how a preview of one step is taken.
+   how a preview of one step is taken. The hash #<id of the figure>-7@0.45 opens the transition from step 6 into
+   step 7 at the progress 0.45 and holds it there, for a preview of one frame (see animate()).
    from is the step that the figure showed before, and -1 for the first drawing. A page that plays a transition
    between two steps reads it there. Such a draw returns the transition, an object {ms, stop}: Play waits ms
    milliseconds longer before the next step, and the buttons call stop() before they draw another step. A draw
@@ -109,6 +140,8 @@ function stepper(fig, n, ms, draw) {
   btn.addEventListener('click', () => play(!on));
   prev.addEventListener('click', () => { play(false); set(s - 1); });
   next.addEventListener('click', () => { play(false); set(s + 1); });
-  const h = new RegExp('^#' + fig.id + '-(\\d+)$').exec(location.hash);
+  const h = new RegExp('^#' + fig.id + '-(\\d+)(?:@([\\d.]+))?$').exec(location.hash);
+  if (h && h[2]) { set(+h[1] - 1); animate.hold = +h[2]; }   // one frame of the transition into this step
   set(h ? +h[1] : 0);
+  animate.hold = null;
 }

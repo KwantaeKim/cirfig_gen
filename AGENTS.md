@@ -408,6 +408,23 @@ A transition uses only the techniques of the reference, which are checked in Saf
   Safari, so do not use one without looking at the result there.
 - Everything else is a transform or an opacity on a group.
 
+Check a transition before reporting:
+
+- The frame function reads only its progress p, from 0 to 1, and never the clock. The hash
+  `#zoom-10@0.45` therefore holds the transition into step 10 at p = 0.45. Take a
+  screenshot of at least one frame for each of its stages and look at each, with a headless
+  browser and with `tools/safari_shot.swift`.
+- Compare the frame at p = 1 with the step itself, pixel by pixel. The two must be equal.
+  The frame at p = 0 may differ from the step before only in the antialiasing of the
+  stretched traces.
+- Headless Chrome with a virtual time budget does not run the frames. To check the run,
+  make a temporary copy of the page in `output/build/` with a `<base href>` to the folder of
+  the page, replace `requestAnimationFrame` in it by a clock of its own, and let a script
+  press the buttons. The run forward must end on the later step, the run backward on the
+  earlier step, and a second press during the run must draw the step that it asks for.
+- No capture shows the pace of the running transition. Say so in the reply, so the user
+  watches it once in their browser.
+
 ## Layout JSON
 
 ```json

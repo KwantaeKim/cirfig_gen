@@ -318,6 +318,10 @@ circuit on a page.
 - A graph has no legend. Each trace carries its name right beside it, in the colour of the
   trace: at the end of a line, or inside a bar or an area. A name that moves with the end of
   its trace gets a box in the background colour behind it, so that no grid line crosses it.
+- Every quantity that has a name has a mark of its own, whose value reads on the y-axis: a
+  line, or a bar from the zero line for each interval in which the quantity is constant. The
+  area between two traces is no such mark. The difference of two traces is therefore drawn
+  once more, as a mark of its own.
 - No step falls on an event. In `single_slope.html` the clock rises at every whole period, EN
   and the crossing fall on half periods, and each step shows the circuit a quarter period
   after its clock edge.

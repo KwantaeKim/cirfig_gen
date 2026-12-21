@@ -360,6 +360,8 @@ files by relative path.
 - Optional `"colour": "#1764c4"` on a label is its fill, written as `#rrggbb`. A label
   without it is black. Use it only for a name on a step-by-step HTML page (rule 17), never
   in a figure for a slide.
+- A symbol of the type Current Arrow or Current Arrow H takes the same optional `"colour"`,
+  for the arrow of a current on a step-by-step HTML page. No other symbol takes a colour.
 - The frame is arbitrary. The renderer adds the 3 pt margin.
 - Generated figures go in `output/`.
 

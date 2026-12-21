@@ -17,6 +17,8 @@ line it is vertically centred on. A run is "main" (italic letters), "sub" (an up
 or "bar" (main letters under a line, for a complement such as the inverse of EN, rules.md 32).
 The optional "colour": "#1764c4" of a label is its fill, written as #rrggbb. A label without it
 is black. Rules.md 17 allows a colour only for a name on a step-by-step HTML page.
+A symbol of the type Current Arrow or Current Arrow H takes the same optional "colour", so that the
+arrow of a current has the colour of its name on such a page. No other symbol takes a colour.
 The optional "edge_ends": [[x, y], ...] lists the wire ends that land on a straight edge drawn
 outside the figure, such as a gate rectangle on the slide. They get a butt cap (rules.md 9).
 The optional "blocks": [{"id": "CNT", "left": 430.0, "top": 63.7, "width": 86.4, "height": 44.0,
@@ -283,6 +285,8 @@ def place_symbol(fig, sym, table, turn=None):
     for m in re.finditer(r'<(path|circle|rect)\b([^>]*)/?>', svg):
         kind, a = m.groups()
         style, sw = style_of(a, sx)
+        if sym.get('colour'):                                     # a Current Arrow in the colour of its current
+            style = style.replace('#000000', sym['colour'])
         num = lambda k: float(re.search(r'\b%s="([^"]*)"' % k, a).group(1))
         if kind == 'path':
             segs = [(c, [P(x, y) for x, y in pts]) for c, pts in parse_path(re.search(r'\bd="([^"]*)"', a).group(1))]
@@ -604,6 +608,8 @@ def main():
     supplies = []                                             # (symbol, pin, its own edges) of each GND and VDD
     for sym in spec['symbols']:
         kind, n = sym['type'], len(fig.edges)
+        if 'colour' in sym and (kind not in ('Current Arrow', 'Current Arrow H') or not re.fullmatch(r'#[0-9a-fA-F]{6}', sym['colour'])):
+            sys.exit('%s (%s): only a Current Arrow takes a colour, written as #rrggbb, not %r' % (sym.get('id', '?'), kind, sym['colour']))
         if kind in UPRIGHT:                                   # drawn upright, with its pin on the turned pin
             px, py = supply_pin(sym, table)
             pin = T(sym['left'] + px, sym['top'] + py)

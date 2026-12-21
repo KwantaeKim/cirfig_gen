@@ -716,7 +716,7 @@ def main():
         n, d, what = min(clear, key=lambda c: c[1])
         print('Labels: ' + ('every label at least %g pt from wires, symbols, dots and labels (closest: "%s", %.2f pt from %s)'
                             % (CLEAR, n, d, what) if not tight else '\n  ' + '\n  '.join(tight)))
-    print('Crossings: ' + ('none' if not crossed else 'avoid them where the circuit allows (rules.md 13)\n  ' + '\n  '.join(
+    print('Crossings: ' + ('none' if not crossed else 'avoid them where the circuit allows, but never by moving a part that figures of the same circuit share (rules.md 13 and 34)\n  ' + '\n  '.join(
         'wires %s and %s cross at %s' % (a, b, tuple(round(v, 3) for v in p)) for a, b, p in crossed)))
 
 

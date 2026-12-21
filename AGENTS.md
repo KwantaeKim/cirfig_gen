@@ -158,7 +158,17 @@ three or more branches meet. It also lists the wires that cross. Everything else
   each other are a crossing. The renderer cannot judge a wire that ends on the middle of a
   symbol's lead, so check those in the preview.
 - Crossings: the renderer lists every pair of wires that cross, except the X of a
-  cross-coupled pair. Reroute them where the circuit allows (rule 13).
+  cross-coupled pair. Reroute them where the circuit allows (rule 13). Never remove a
+  crossing by moving a part that other figures of the same circuit share (rule 34).
+- Figures of one circuit follow rule 34. Before the layout of a figure that joins earlier
+  figures of the same circuit on a page or in a deck, open their layout scripts and list the
+  parts that the new figure shares with them. Build the new figure from the same coordinates
+  for these parts, and import them from the earlier script where that is possible. After
+  rendering, put the previews side by side and compare the order of the shared parts from
+  top to bottom and from left to right, their orientation and their label sides. A shared
+  part that changed its place among the others is an error, also when the change removed a
+  crossing. Report every crossing that the shared
+  arrangement made necessary.
 - Labels: the renderer measures every label box and lists each one that is closer than 3 pt
   to a wire, symbol, dot or other label. Compute each label's width in the layout script the
   way `render.py` does (the glyphs' `adv` × size / upm from `tools/glyphs.json`), and keep
@@ -250,6 +260,9 @@ circuit on a page.
   from there and never copies a coordinate. `tools/layout.py` has both steps: `picture()` of
   a `Figure` renders a state and returns its viewBox with its marks, and `write_marks()`
   writes the file.
+- A page with several figures of one circuit keeps every shared part in the same arrangement
+  in all of them (rule 34). A later figure may leave out parts and add new ones, and what it
+  keeps stands in the same order as in the figure before it.
 - The page shows each schematic SVG as the renderer wrote it, and all schematics of a page at
   one scale. It draws on a layer under the schematic (the translucent line along a current
   path) and on a layer over it (a logic level, the result). It never edits the SVG.

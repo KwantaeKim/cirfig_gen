@@ -41,7 +41,7 @@ you one file to drop into PowerPoint, Keynote or any other slide tool.
 
 | | What it holds | Where |
 |---|---|---|
-| **Schematics** | 64 symbols at fixed sizes, 33 drawing rules, a renderer that turns a JSON layout into one SVG and checks it, and five reference figures | `palette/`, `rules.md`, `tools/render.py`, `references/` |
+| **Schematics** | 64 symbols at fixed sizes, 34 drawing rules, a renderer that turns a JSON layout into one SVG and checks it, and five reference figures | `palette/`, `rules.md`, `tools/render.py`, `references/` |
 | **Plots** | Nine reference scripts in eight folders, all in one matplotlib style, which the agent copies for any new plot | `references/plots/` |
 | **Rules for the deck** | What a slide may show, how every picture goes onto it at a fixed size, and how the agent works with you | `AGENTS.md`, `CLAUDE.md` |
 
@@ -135,7 +135,7 @@ preview. The pictures above are shown at the same relative scale as on a slide.
 
 ### The drawing rules
 
-`rules.md` has the 33 rules in full. The numbers that shape every figure:
+`rules.md` has the 34 rules in full. The numbers that shape every figure:
 
 | Element | Rule |
 |---|---|
@@ -152,6 +152,7 @@ preview. The pictures above are shown at the same relative scale as on a slide.
 | Label placement | A device label sits beside the drain/source lead on the side away from the gate. A signal label sits on the outer side of its terminal. 3 pt gap, and never an overlap |
 | Margin | 3 pt around everything, including line caps and glyphs |
 | Crossings | Avoided. An unavoidable one gets no dot |
+| Figures of one circuit | Every shared part keeps its place among the others and its orientation in all figures of a page or deck. This comes before avoiding a crossing |
 
 ### The palette
 
@@ -373,7 +374,7 @@ makes, and they are just as useful for a slide you build by hand.
 |---|---|
 | `AGENTS.md` | The agent's instructions: the workflow, the plot standard, quality control, the pattern of a step-by-step page, the layout JSON format and the pin offsets of the common symbols |
 | `CLAUDE.md` | Points to `AGENTS.md` and adds the writing rules, the file handling rules and the slide rules |
-| `rules.md` | The 33 drawing rules every figure must follow |
+| `rules.md` | The 34 drawing rules every figure must follow |
 | `palette/` | The 64 symbol SVGs, `palette.csv` with each symbol's size on the slide and its line widths, and `pins.json` with each symbol's named pins |
 | `references/` | The reference figures, each as JSON, SVG and PNG |
 | `references/plots/` | The reference plots, one folder per plot with its script, its data and a PNG |

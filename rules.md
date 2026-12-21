@@ -49,7 +49,8 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
 11. Every wire end lands exactly on a pin or on another wire, with no gap, overshoot or
     misalignment.
 12. A wire never passes through a symbol or a label.
-13. Avoid wire crossings. If one is unavoidable, it gets no dot.
+13. Avoid wire crossings. If one is unavoidable, it gets no dot. Never move a part that
+    rule 34 holds in place to avoid a crossing.
 14. The common node of a differential pair (the tail) is one horizontal wire that ends
     directly on both source pins, with no vertical wire between it and either pin.
 
@@ -138,3 +139,45 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
     or SREF. The label is centred on the switch, with a 3 pt gap between the label and the
     switch. It sits above a horizontal switch or to the right of a vertical switch, and on
     the opposite side when that side is occupied.
+
+## Figures of one circuit
+
+34. Figures on one page or in one deck that show the same circuit, or circuits with parts in
+    common, draw every shared part in the same arrangement. This rule is strict, and it
+    comes before rule 13.
+
+    The rule holds for everything that two figures have in common, and no kind of part is
+    exempt: every transistor, passive device, source, switch, amplifier, comparator,
+    converter and other symbol of the palette, every block, every supply and terminal, every
+    wire and signal path, every junction and every label.
+
+    A shared part keeps its place among the other shared parts in every figure: the same
+    order from top to bottom, the same order from left to right and the same orientation.
+    A shared wire leaves and reaches its parts on the same sides, and it runs along the same
+    row or column. A label keeps its side, and moves to the opposite side only when a new
+    part occupies that side.
+
+    A figure may leave out a part that it does not need, and it may close the gap that the
+    part leaves. It never swaps, mirrors or reroutes a part that it keeps. A new part goes
+    into the free space around the shared parts, and the shared parts do not move to make
+    room for it.
+
+    When the shared arrangement leaves no path for a new wire without a crossing, draw the
+    crossing, with no dot. A tidier figure is never a reason to change the arrangement. If
+    another rule seems to demand a change, stop and ask the user before drawing.
+
+    Examples, each for every later figure of the same circuit:
+
+    - An amplifier whose feedback network runs below it keeps the network below it.
+    - A current source that stands left of its capacitor stays left of it.
+    - A switch branch that hangs under the output row stays under it, in the same column
+      order as the branches beside it.
+    - Two branches on the same node keep their order, also when one of them gets a new
+      part.
+    - A block at the right end of the lowest row stays there, with each of its wires on the
+      same side.
+    - The input transistor of a stage keeps its side of the load, and the stage keeps its
+      place in the signal chain.
+
+    These hold also when a later figure adds a part whose wire then has to cross one of
+    the shared wires.

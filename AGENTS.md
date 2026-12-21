@@ -179,7 +179,8 @@ three or more branches meet. It also lists the wires that cross. Everything else
 - Placement follows rules 25 to 28: a Norton resistor straight under its current source, a
   device between the output row and GND centred with 13.5 pt wires above and below, figures
   shown together on one output row, one GND level and one shared vertical `"frame"`, and a
-  Current Arrow beside the device body when the lead is too short for it.
+  Current Arrow 3 pt beside its wire with its name on the outer side, or beside the device
+  body when the lead is too short for it.
 - Converters follow rule 29: the tip of an ADC or DAC touches the analog wire, and the flat
   side touches the digital wire. The renderer checks only that the label inside the body
   names the symbol. It cannot see which wire is analog, so read the direction of every

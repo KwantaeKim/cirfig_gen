@@ -96,8 +96,12 @@ Every circuit figure must follow these rules. Positions and sizes are in points 
     height, with an equal wire above and below it (13.5 pt each, as the GND wire of rule 8).
 27. Circuits shown side by side or on consecutive slides share the output row and the GND
     level. Their figures share one vertical frame, so they line up when placed at the same y.
-28. When a lead is too short for a Current Arrow and its 3 pt gaps, the arrow goes beside the
-    device body, with its label on the outer side of the arrow.
+28. A Current Arrow stands beside the wire or the lead that carries its current, never on it.
+    Its head keeps 3 pt from the wire. The name of the current stands 3 pt from the arrow on
+    its outer side: beside a standing arrow, centred on its middle, and over or under a lying
+    arrow, centred on it across. When a lead is too short for a Current Arrow and its 3 pt
+    gaps, the arrow goes beside the device body, with its label on the outer side of the
+    arrow.
 
 ## Data converters
 

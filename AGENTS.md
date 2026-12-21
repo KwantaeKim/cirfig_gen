@@ -286,6 +286,18 @@ circuit on a page.
   while its branch works. The layout script gives that label the colour in the states in
   which the branch works, with `colour=` of the label helper (rule 17). In the other
   states the label is black, and the page shows it in grey with its branch.
+- A current that the page explains is drawn in the schematic with its direction and its
+  name. This holds for every current that has a trace among the waveforms. The current of a
+  source has both in the Current Source and its label. Every other current, such as the
+  current into a battery or through a feedback resistor, gets a Current Arrow beside its
+  wire with its name on the outer side (rule 28). The arrow points in the direction in which
+  the current counts as positive, and it stands at the same place in every state. It does
+  not turn when the current changes its sign, and a negative value shows among the
+  waveforms. The arrow and the name take the colour that the current has among the
+  waveforms, in the states in which the current flows: the layout script sets `"colour"` on
+  the symbol and `colour=` on the label. In the other states both are black, and the box of
+  the mark `rest` holds them, so the page shows them in grey. The page draws no arrow of
+  its own on a wire.
 - A left and a right button select the step, and the label between them names what a step
   is, such as Clock. The step number is written with two digits, such as Clock 01, so the
   buttons keep their place when the number grows. A Play button runs through the steps. The

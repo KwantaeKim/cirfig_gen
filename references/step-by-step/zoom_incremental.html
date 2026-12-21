@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoom-Incremental</title>
+<link rel="stylesheet" href="steps.css">
+</head>
+<body>
+<main>
+<div class="fig" id="zoom">
+  <div class="ctl">
+    <button type="button">Play</button>
+    <span class="nav">
+      <button type="button" class="step" aria-label="Previous Clock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5v11L4 8z"/></svg></button>
+      <span>Clock <output>00</output></span>
+      <button type="button" class="step" aria-label="Next Clock"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v11L12 8z"/></svg></button>
+    </span>
+    <span class="in">Current Input <b>I<sub>PD</sub></b></span>
+  </div>
+  <div class="stage">
+    <svg viewBox="0 0 1100 444" role="img" aria-label="A zoom-incremental converter, clock by clock. A left and a right button select a clock from 0 to 20, and a Play button steps through the clocks. The circuit is on the left. A photodiode feeds its current I_PD into the input node of an amplifier, which holds the node at V_REF. Three feedback rows lie under the amplifier, between the node and the amplifier output V_O1: a resistor R_F, a reset switch RST and a capacitor C_INT. A comparator compares V_O1 with V_REF. Its output goes to a block SAR Logic, whose code D_ZOOM sets a zoom DAC that draws the current I_DAC out of the node, and it goes as the bit D_OUT to a 1-bit feedback DAC that draws the current I_FB out of the node. An arrow with a name marks each current: I_PD, I_DAC, I_F through R_F, I_FB, and I_INT into C_INT. The parts that rest are drawn in grey. The waveforms up to the selected clock are on the right. Clocks 0 to 9 are the static zoom, in which the reset switch, C_INT and the feedback DAC rest. One graph shows the currents on a y-axis from −64 to 128 µA: I_PD is a line at 78.4 µA, I_DAC is a staircase, and I_F, which is I_PD minus I_DAC, is a bar from the zero line in every interval. At every clock edge from 1 to 8 the comparator decides one bit of D_ZOOM, from the weight 128 µA down to 1 µA. After the eighth decision the DAC holds 78 µA, and 0.4 µA is left. The step from clock 9 to clock 10 plays a zoom-in of about three seconds, and the step back plays it backward: a band marks the range from −1 to 2 µA around the zero line, the y-axis zooms in from 32 µA to 1 µA for each tick, I_PD and I_DAC leave the graph through its top, the 0.4 µA of I_F grows into a bar, and the time axis moves on by ten clocks. Clocks 10 to 20 are the fine conversion, in which R_F and the SAR logic rest. At clock 10 RST is high: the reset switch is closed and V_O1 lies at V_REF. The graph of the currents now has a y-axis from −1 to 2 µA. I_F is a bar of 0.4 µA until RST rises. I_FB is a line: 1 µA while D_OUT is 1 and −1 µA while D_OUT is 0. I_INT, which is I_F minus I_FB, is a bar from the zero line, at 1.4 µA or at −0.6 µA. Under it a second graph shows V_O1 against V_REF: V_O1 falls while I_INT is positive and rises while it is negative. At every clock edge from 11 to 20 the comparator sets D_OUT to 1 when V_O1 lies below V_REF. The ten bits are 1 1 0 1 1 0 1 1 0 1, so the mean of I_FB is 0.4 µA."></svg>
+  </div>
+</div>
+</main>
+
+<script src="zoom_incremental.marks.js"></script>
+<script src="steps.js"></script>
+<script>
+'use strict';
+/* A circuit step by step in two phases, with a graph that has a y-axis, a Current Arrow for every current and a
+   transition between the phases. zoom_incremental.marks.js defines CIR: for each state of the circuit the viewBox
+   of its SVG, the points that this page draws on, and the boxes around the parts that rest. zoom_incremental.py
+   writes it together with the SVGs, through tools/render.py.
+   steps.js shows the SVGs as they are, with the resting parts in grey, and gives a layer under them and a layer
+   over them, on which this page draws. It also holds the colours C, the drawing helpers, yaxis(), animate() and
+   the step buttons.
+   Colour code: the input current I_PD blue, the currents of the two DACs with their codes and RST green, what the
+   zoom DAC leaves red, which is I_F, then I_INT and the voltage V_O1 that it makes. Idle parts grey.
+
+   Illustration: a photocurrent of 78.4 uA and a DAC step of 1 uA.
+   Clocks 0 to 9 are the static zoom: an 8-bit successive-approximation search sets the zoom DAC to 78 uA, so
+   0.4 uA is left. The DAC takes the code of trial k at u = k - 0.5, and the comparator decides bit k at the clock
+   edge u = k. After the eighth decision the DAC holds its code.
+   Clocks 10 to 20 are the fine conversion, which counts its own clocks s from the selected clock minus 10. The zoom
+   DAC holds its code, and a 1-bit loop converts what is left. RST is high from u = -0.5 to u = 0.5: it closes the
+   reset switch and turns the feedback DAC on. At every clock edge from 1 to 10 the comparator sets D_OUT: 1 when
+   V_O1 lies below V_REF. Before the first edge D_OUT is 0. The feedback DAC draws 1 uA out of the node while D_OUT
+   is 1 and feeds 1 uA into it while D_OUT is 0. The charge on C_INT is counted in uA times clock periods. It is
+   never zero at a clock edge, so every decision is clear.
+   The left and right buttons select a clock. The figure shows the circuit a quarter period after that clock edge,
+   and the waveforms up to then. Time u runs in clock periods, and the clock rises at every whole u. No step falls
+   on an event.
+
+   The two phases need two scales, 32 uA and 1 uA for each tick. The step from clock 9 to clock 10 therefore plays a
+   zoom-in, and the step back plays it backward. zoom() describes it. Each of the two drawings lies in groups, which
+   search() and fine() return, so the zoom-in can take them apart and move them. */
+const fig = document.getElementById('zoom'), svg = fig.querySelector('.stage svg');
+const NAME = {search: 'zoom_incremental_search', reset: 'zoom_incremental_reset', convert: 'zoom_incremental_convert'};
+
+/* The schematics: one picture per state at the same place. P maps a point of a schematic, in pt, to the page. */
+const HT = 444, S = 1.15, VB = CIR[NAME.search].viewBox;   // height of the figure, scale of the schematics, their viewBox
+const OX = 8 - S * VB[0], OY = (HT - S * (2 * VB[1] + VB[3])) / 2;   // page point of their origin: the circuit at the left edge, centred in the height
+const P = p => [OX + S * p[0], OY + S * p[1]];
+const {under, over, show, mix} = pictures(svg, CIR, P);
+const M = CIR[NAME.search].marks;                          // the points on the circuit, which every state shares
+
+/* The example. lvl[k] is the DAC code from u = k - 0.5: zero, then the 8 trials, then the code that the DAC holds.
+   zbit[k] is the decision at the clock edge k. q[k] is the charge on C_INT at the clock edge k of the conversion,
+   and bit[k] is the decision there. */
+const SZ = 9, BITS = 8, IPD = 78.4, lvl = [0], zbit = [0];   // last clock of the static zoom, bits of the search, photocurrent in uA
+let code = 0;
+for (let k = 1; k <= BITS; k++) { const t = code + (1 << BITS - k); lvl.push(t); zbit.push(IPD > t ? 1 : 0); if (IPD > t) code = t; }
+lvl.push(code);
+const HOLD = BITS + .5, dac = u => lvl[Math.min(BITS + 1, Math.max(0, Math.floor(u + .5)))];   // the moment from which the DAC holds its code, and the DAC current
+const N = 10, LEFT = IPD - code, RST = -.5, ON = .5;       // clocks of the conversion, what the zoom DAC leaves, the moments RST rises and falls
+const q = [0, (LEFT + 1) * (1 - ON)], bit = [0];
+for (let k = 1; k <= N; k++) { bit.push(q[k] > 0 ? 1 : 0); q.push(q[k] + LEFT - (bit[k] ? 1 : -1)); }
+const dout = u => u < 1 ? 0 : bit[Math.floor(u)], fb = u => dout(u) ? 1 : -1;   // the bit, and the feedback current out of the node
+const Q = u => u < ON ? 0 : u < 1 ? (LEFT + 1) * (u - ON) : q[Math.floor(u)] + (LEFT - fb(u)) * (u - Math.floor(u));
+
+/* The waveforms. Both phases use one time axis: time u from U0 at the y-axis X0, up to END. A1 and A2 are the graphs
+   of the currents in the two phases: the zero line, the px per uA and the numbers on the y-axis. Their top numbers
+   stand at the same height. The conversion has a second graph for V_O1 under its currents. The rows of the logic
+   signals stand at the same heights in both phases. */
+const U0 = -1, X0 = 590, PXT = 40, END = X0 + (SZ + 1.5 - U0) * PXT, X = u => X0 + (u - U0) * PXT;
+const A1 = {y: 234, px: 1.4, ticks: [-64, -32, 0, 32, 64, 96, 128]}, A2 = {y: 134.8, px: 40, ticks: [-1, 0, 1, 2]};
+const Y1 = i => A1.y - A1.px * i, Y2 = i => A2.y - A2.px * i;
+const YV = 250, PXQ = 26, Y3 = u => YV + PXQ * Q(u);        // V_REF line of the voltage graph and its px per unit of charge
+const CL = 362, YD = CL + 24, EL = CL - 32;                 // low level of CLK, baseline of the bits, low level of RST
+const tr = (parent, pts, attrs) => path(parent, pts.map(([u, y]) => [X(u), y]), Object.assign({'stroke-linejoin': 'miter', 'stroke-linecap': 'butt'}, attrs));
+const lane = (parent, y, name, colour) => txt(parent, X0 - 8, y, name, 'lab', {'text-anchor': 'end', fill: colour});
+const dotted = {'stroke-dasharray': '2 5', 'stroke-width': 2, 'stroke-linecap': 'round'};
+const groups = (parent, names) => { const g = {}; names.forEach(k => { g[k] = el('g', {}, parent); }); return g; };
+/* the translucent line along the path of a current on the circuit, w pt wide */
+const flow = (parent, pts, colour, w, o) => el('path', {d: poly(pts.map(P)), fill: 'none', stroke: colour, 'stroke-width': w * S, 'stroke-opacity': o, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, parent);
+/* a name at the moving end of its trace, on a box in the background colour, so that no grid line crosses it */
+const boxed = (parent, x, y, s, colour) => {
+  const t = txt(parent, x, y, s, 'lab', {fill: colour}), b = t.getBBox();
+  parent.insertBefore(el('rect', {x: b.x - 2, y: b.y + 1, width: b.width + 4, height: b.height - 2, fill: '#fff'}, parent), t);
+};
+/* a bar from the zero line of the graph A to the value v, from u = a to u = b, and the line at its value */
+const bar = (g, A, v, a, b) => {
+  el('rect', {x: X(a), y: Math.min(A.y, A.y - A.px * v), width: X(b) - X(a), height: Math.abs(v) * A.px, fill: C.bad, 'fill-opacity': .16}, g.bars);
+  line(g.lines, X(a), A.y - A.px * v, X(b), A.y - A.px * v, {stroke: C.bad, 'stroke-width': 3});
+};
+/* the clock up to the clock s, with every deciding edge in green and its bit under it */
+const clock = (parent, s, bits, n) => {
+  const now = s + .25, clk = [[U0, CL]];
+  for (let k = Math.ceil(U0); k <= s; k++) clk.push([k, CL], [k, CL - 14], [Math.min(k + .5, now), CL - 14], [Math.min(k + .5, now), CL]);
+  clk.pop();                                               // the clock is high at this moment
+  tr(parent, clk, {stroke: C.mute, 'stroke-width': 2});
+  for (let k = 1; k <= Math.min(s, n); k++) {
+    line(parent, X(k), CL, X(k), CL - 14, {stroke: C.fix, 'stroke-width': 3.5, 'stroke-linecap': 'round'});
+    txt(parent, X(k), YD, String(bits[k]), 'lab', {'text-anchor': 'middle', fill: bits[k] ? C.fix : C.mute});
+  }
+};
+
+/* Draws clock s of the static zoom: the paths of the currents into U, a group of the layer under the circuit, and
+   the rest into groups of O, in this order: cir the readouts on the circuit, axes the axes of the graph, bars the
+   bars of I_F, lines the traces, marks their names and dots, left the label of what is left, clock the clock with
+   its bits, names the names of the rows, caps the captions of the time axis. Returns the groups. */
+function search(s, U, O) {
+  const now = s + .25, lv = dac(now), low = IPD > lv;
+  const g = groups(O, ['cir', 'axes', 'bars', 'lines', 'marks', 'left', 'clock', 'names', 'caps']);
+
+  // on the circuit: the photocurrent into the node, the DAC current out of it, their difference through R_F, the
+  // logic level of the comparator output, and the code
+  flow(U, M.pd, C.sig, 15, .3);
+  if (lv) flow(U, M.zd, C.fix, 15, .3);
+  flow(U, M.res, C.bad, 7, .45);
+  const c = P(M.lvl[0]), d = P(M.code[0]);
+  txt(g.cir, c[0], c[1] - 9, low ? '1' : '0', 'lab', {'text-anchor': 'middle', fill: low ? C.fix : C.ink2});
+  txt(g.cir, d[0] + 8, d[1] + 10, '= ' + lv, 'big', {fill: C.fix});
+
+  // one graph of the three currents. I_F, which is I_PD - I_DAC, is a bar from the zero line in every interval in
+  // which the DAC holds one code, so its value reads on the y-axis
+  yaxis(g.axes, X0, END, Y1, A1.ticks, 'µA');
+  const spans = lvl.map((v, j) => [v, Math.max(U0, j - .5), Math.min(now, j > BITS ? SZ + 1.5 : j + .5)]).filter(([, a, b]) => b > a);
+  spans.forEach(([v, a, b]) => bar(g, A1, IPD - v, a, b));
+  line(g.lines, X0, Y1(IPD), END, Y1(IPD), {stroke: C.sig, 'stroke-width': 3});
+  const stair = [];
+  spans.forEach(([v, a, b]) => stair.push([a, Y1(v)], [b, Y1(v)]));
+  tr(g.lines, stair, {stroke: C.fix, 'stroke-width': 3});
+  // every mark carries its name beside it, in its colour. I_PD stands at the right end of its line, and I_F in its
+  // first and largest bar. I_DAC stands at the end of its trace: over its level when the trace lies over I_PD or
+  // on the time axis, and under it otherwise, so the line of I_PD never crosses it
+  txt(g.marks, END + 8, Y1(IPD) + 5, 'I_{PD}', 'lab', {fill: C.sig});
+  txt(g.marks, X(-.125), Y1(IPD / 2) + 5, 'I_{F}', 'lab', {'text-anchor': 'middle', fill: C.bad});
+  boxed(g.marks, X(now) + 8, Y1(lv) + (lv > IPD || !lv ? -10 : 24), 'I_{DAC}', C.fix);
+  if (now > HOLD) {
+    // the last decision is made: a dot and a dotted guide. The DAC holds its code, and a label gives what is left
+    line(g.marks, X(HOLD), Y1(code), X(HOLD), CL - 14, Object.assign({stroke: C.fix}, dotted));
+    dot(g.marks, X(HOLD), Y1(code), 7, C.fix);
+    txt(g.left, X(HOLD + 1), A1.y - 10, LEFT.toFixed(1) + ' µA', 'lab', {'text-anchor': 'middle', fill: C.bad});
+  }
+  dot(g.marks, X(now), Y1(lv), 6, C.fix);
+
+  clock(g.clock, s, zbit, BITS);
+  lane(g.names, CL, 'CLK', C.ink2);
+  lane(g.names, YD, 'D_{ZOOM}', C.fix);
+  txt(g.caps, END, YD + 26, 'Time', 'axis', {'text-anchor': 'end'});
+  txt(g.caps, X0, YD + 26, 'Static Zoom', 'axis');
+  return g;
+}
+
+/* Draws clock s of the fine conversion, as search() does, into these groups: cir the readouts on the circuit, axes
+   the axes of the graph of the currents, bars the bars of I_F and I_INT, lines the traces of the currents, tail
+   the name of I_F and the tick of its value, heads the names at the ends of the traces, volt the frame of the
+   voltage graph, vtr the trace of V_O1, vdot the dot at its end, rst the trace of RST, clock the clock with its
+   bits, names the names of the rows, caps the captions of the time axis. */
+function fine(s, U, O) {
+  const now = s + .25, en = now > ON, low = q[s] > 0;       // low: V_O1 lay below V_REF at the last clock edge, where the comparator looked
+  const g = groups(O, ['cir', 'axes', 'bars', 'lines', 'tail', 'heads', 'volt', 'vtr', 'vdot', 'rst', 'clock', 'names', 'caps']);
+
+  // on the circuit: the photocurrent into the node, the zoom DAC current out of it, what is left on its way through
+  // the reset switch or into the capacitor, the feedback current, the code and the bit
+  flow(U, M.pd, C.sig, 15, .3);
+  flow(U, M.zd, C.fix, 15, .3);
+  flow(U, en ? M.int : M.rst, C.bad, 7, .45);
+  flow(U, M.fd, C.fix, 7, .45);
+  const z = P(M.code[0]), b = P(M.bit[0]);
+  txt(g.cir, z[0] + 8, z[1] + 10, '= ' + code, 'big', {fill: C.fix});
+  txt(g.cir, b[0] + 8, b[1] + 10, '= ' + dout(now), 'big', {fill: C.fix});
+
+  // one graph of the currents of the loop, on the place of the graph of the static zoom and at 1 uA for each tick
+  yaxis(g.axes, X0, END, Y2, A2.ticks, 'µA');
+  // every interval in which the feedback current holds one value, up to this moment: [value, start, end]
+  const spans = [[-1, RST, Math.min(now, 1)]];             // the feedback DAC is off before RST rises
+  for (let k = 1; k < now; k++) spans.push([bit[k] ? 1 : -1, k, Math.min(now, k + 1)]);
+  // the bars. First I_F, what the static zoom left, which flows through R_F until RST rises. Then I_INT, the
+  // current into C_INT: zero until RST falls, and after that I_F minus the feedback current
+  [[LEFT, U0, RST], [0, RST, Math.min(now, ON)]].concat(spans.map(([v, a, e]) => [LEFT - v, Math.max(a, ON), e]).filter(([, a, e]) => e > a)).forEach(([v, a, e]) => bar(g, A2, v, a, e));
+  const wave = [];
+  spans.forEach(([v, a, e]) => wave.push([a, Y2(v)], [e, Y2(v)]));
+  tr(g.lines, wave, {stroke: C.fix, 'stroke-width': 3});
+  // I_F carries its name over its bar, and a tick on the y-axis gives its value
+  line(g.tail, X0 - 5, Y2(LEFT), X0, Y2(LEFT), {stroke: C.bad});
+  txt(g.tail, X0 - 9, Y2(LEFT) + 5, LEFT.toFixed(1), 'tick', {'text-anchor': 'end', style: `fill:${C.bad};font-weight:700`});
+  txt(g.tail, X0 + 4, Y2(LEFT) - 8, 'I_{F}', 'lab', {fill: C.bad});
+  // I_FB and I_INT carry their names at their ends, in their colours
+  boxed(g.heads, X(now) + 8, Y2(fb(now)) + 5, 'I_{FB}', C.fix);
+  boxed(g.heads, X(now) + 8, Y2(en ? LEFT - fb(now) : 0) + 5, 'I_{INT}', C.bad);
+
+  // the integrator output on a graph of its own, with V_REF as the one tick of its y-axis: it falls while I_INT is
+  // positive and rises while it is negative. The relation that decides the next bit stands over it
+  line(g.volt, X0, YV - 34, X0, YV + 40, {stroke: C.ink2});
+  line(g.volt, X0 - 5, YV, X0, YV, {stroke: C.ink2});
+  line(g.volt, X0, YV, END, YV, {stroke: C.mute, 'stroke-dasharray': '6 5'});
+  lane(g.volt, YV + 5, 'V_{REF}', C.ink2);
+  let x = X0 + 8;
+  [['V_{O1}', C.bad], [!en ? '=' : low ? '<' : '>', C.ink2], ['V_{REF}', C.ink2]].forEach(([t, colour]) => { x += txt(g.volt, x, YV - 18, t, 'lab', {fill: colour}).getBBox().width + 6; });
+  if (s) line(g.vtr, X(s), Y3(s), X(s), CL - 14, Object.assign({stroke: bit[s] ? C.fix : C.mute}, dotted));   // the last clock edge, at which the comparator set D_OUT
+  const us = [RST, ON];                                    // the closed reset switch holds V_O1 on V_REF from the moment RST rises
+  for (let k = 1; k < now; k++) us.push(k);
+  tr(g.vtr, us.filter(u => u < now).concat([now]).map(u => [u, Y3(u)]), {stroke: C.bad, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+  dot(g.vdot, X(now), Y3(now), 6, C.bad);
+
+  // RST, a logic trace that is high from u = RST to u = ON
+  tr(g.rst, [[U0, EL], [RST, EL], [RST, EL - 14]].concat(en ? [[ON, EL - 14], [ON, EL]] : [], [[now, en ? EL : EL - 14]]), {stroke: C.fix, 'stroke-width': 2.5});
+  lane(g.names, EL, 'RST', C.fix);
+  clock(g.clock, s, bit, N);
+  lane(g.names, CL, 'CLK', C.ink2);
+  lane(g.names, YD, 'D_{OUT}', C.fix);
+  txt(g.caps, END, YD + 26, 'Time', 'axis', {'text-anchor': 'end'});
+  txt(g.caps, X0, YD + 26, 'Fine Conversion', 'axis');
+  if (s === N) {
+    // the ten bits as a current: every 1 stands for 1 uA out of the node and every 0 for 1 uA into it
+    const v = txt(g.caps, X(N - 1.5), YD + 36, ((2 * bit.reduce((a, k) => a + k, 0) - N) / N).toFixed(1) + ' µA', 'big', {'text-anchor': 'end', fill: C.fix});
+    txt(g.caps, X(N - 1.5) - v.getBBox().width - 12, YD + 36, 'Mean I_{FB}', 'lab', {'text-anchor': 'end', fill: C.fix});
+  }
+  return g;
+}
+
+/* Draws one clock at once. Any clock can be opened directly. */
+function still(clock) {
+  const s = clock - SZ - 1;
+  show(s < 0 ? NAME.search : s ? NAME.convert : NAME.reset);
+  if (s < 0) search(clock, under, over); else fine(s, under, over);
+}
+
+/* The zoom-in between the clocks 9 and 10. It builds both drawings, takes their groups apart and moves them with p,
+   which runs from 0, the drawing of clock 9, to 1, the drawing of clock 10. back plays it from 1 to 0.
+   Up to p = 0.14 a glowing band marks the range from -1 to 2 uA around the zero line, a magnifier appears at its
+   end and the names of the traces fade. Up to 0.58 the y-axis zooms in from 1.4 to 40 px per uA: the band grows
+   into the whole graph, finer ticks fade in as the ticks move apart, I_PD and I_DAC leave through the top, and the
+   0.4 uA of I_F grows from a hairline into a bar. Up to 0.82 the time axis moves on by ten clocks: the traces and
+   the clock slide out under the y-axis, the picture of the reset state appears and the one of the static zoom
+   fades after it, the rows change, and the voltage graph appears. From there on the time of the conversion runs
+   up to clock 10: RST rises and I_FB appears.
+   What carries over keeps its mark the whole time: the 0.4 uA is a line, then a bar with its label, then the bar
+   with its tick on the new y-axis. CLK and the time axis stand at the same place in both drawings and never fade.
+   Safari draws all of it: the moving parts show through clip paths and never through a mask, the traces of the
+   static zoom keep their line width under the stretch (non-scaling stroke), and the glow is made of wider
+   translucent lines and not of a filter. */
+function zoom(back) {
+  show(NAME.search);
+  const ub = el('g', {}, under), ua = el('g', {}, under), B = el('g', {}, over), A = el('g', {}, over);
+  const b = fine(0, ub, B), a = search(SZ, ua, A), top = Y1(A1.ticks[A1.ticks.length - 1]);
+  const put = (parent, kids) => { kids.forEach(k => parent.appendChild(k)); return parent; };
+  const defs = el('defs', {}, over);
+  const frm = el('rect', {x: X0, width: END + 1 - X0}, el('clipPath', {id: 'zoom-graph'}, defs));        // the graph
+  const wip = el('rect', {x: X0 - 2, y: 0, height: HT}, el('clipPath', {id: 'zoom-time'}, defs));        // the conversion up to the running time
+  el('rect', {x: X0 - 2, y: 0, width: END + 4 - X0, height: HT}, el('clipPath', {id: 'zoom-rows'}, defs));   // the rows, right of the y-axis
+  const clip = (id, parent) => el('g', {'clip-path': `url(#zoom-${id})`}, parent);
+  for (const e of a.lines.children) e.setAttribute('vector-effect', 'non-scaling-stroke');
+  // the layers from the back: the readouts on the circuit, the axes, the bars, the traces, the band, the names, the
+  // voltage graph, the rows and the magnifier
+  put(over, [b.cir, a.cir]);
+  const axes = el('g', {}, over);
+  [[a.bars, b.bars], [a.lines, b.lines]].forEach(([first, second]) => { const g = clip('graph', over); put(g, [first]); put(clip('time', g), [second]); });
+  const band = el('g', {}, over), fill = el('rect', {x: X0, width: END - X0, fill: C.bad, 'fill-opacity': .07}, band);
+  const glow = [[16, .08], [8, .16], [2.5, .95]].map(([w, o]) => [0, 1].map(() => el('line', {x1: X0, x2: END, stroke: C.bad, 'stroke-width': w, 'stroke-opacity': o, 'stroke-linecap': 'round'}, band)));   // each edge with two wider lines as its glow
+  put(over, [a.marks, a.left, b.tail, b.heads, b.volt]);
+  put(clip('time', over), [b.vtr, b.rst]);
+  put(over, [b.vdot]);
+  put(clip('rows', over), [a.clock]);
+  put(clip('time', over), [b.clock]);
+  put(over, [b.names, a.names, b.caps, a.caps]);
+  const mag = el('g', {}, over);                           // the magnifier: a handle, a lens and a plus sign
+  el('line', {x1: 6, y1: 6, x2: 14, y2: 14, stroke: C.bad, 'stroke-width': 4.5, 'stroke-linecap': 'round'}, mag);
+  el('circle', {r: 8.5, fill: '#fff', stroke: C.bad, 'stroke-width': 3}, mag);
+  el('path', {d: 'M-4 0H4M0 -4V4', stroke: C.bad, 'stroke-width': 2.2, 'stroke-linecap': 'round'}, mag);
+  A.remove();                                              // with the axes of the two drawings, which the zoom-in draws itself
+  B.remove();
+  const left = a.left.firstChild, lx = +left.getAttribute('x'), ly = +left.getAttribute('y');   // the label of what is left
+  const fade = (e, o) => e.setAttribute('opacity', o), seen = (e, v) => e.setAttribute('display', v ? 'inline' : 'none');
+  // the names of the rows and the captions, one by one. CLK and Time stand in both drawings, so only one of each shows
+  const [, aBits] = a.names.children, [bRst, bClk, bBits] = b.names.children, [, aCap] = a.caps.children, [bTime, bCap] = b.caps.children;
+  seen(bClk, false);
+  seen(bTime, false);
+
+  const frame = p => {
+    const z = ease(part(p, .14, .58)), pan = ease(part(p, .58, .82)), run = part(p, .82, 1), late = p >= .82;
+    const k = A1.px * Math.pow(A2.px / A1.px, z), y0 = A1.y + (A2.y - A1.y) * z;   // px per uA and zero line of the graph
+    const bot = Y1(A1.ticks[0]) + (Y2(A2.ticks[0]) - Y1(A1.ticks[0])) * z;         // its lower edge
+    const dx = -(SZ + 1) * PXT * pan;                      // the time axis of the static zoom slides left by ten clocks
+    frm.setAttribute('y', top - 2);
+    frm.setAttribute('height', bot - top + 4);
+    wip.setAttribute('width', pan ? (.25 * pan + run) * PXT + 4 : 0);   // the conversion is drawn up to u = -1 + 0.25 pan + run, with room for the round end of a trace
+    for (const e of [a.bars, a.lines]) { e.setAttribute('transform', `translate(${dx} ${y0}) scale(1 ${k / A1.px}) translate(0 ${-A1.y})`); seen(e, !late); }
+    a.clock.setAttribute('transform', `translate(${dx} 0)`);
+    seen(a.clock, !late);
+    for (const e of [b.bars, b.lines, b.clock]) seen(e, late);
+
+    // the axes at this scale, drawn as yaxis() draws them. A step of 32, 16, 8, 4, 2 or 1 uA fades in while its
+    // ticks move from 23 to 40 px apart, and a tick fades out within 8 px outside the graph
+    axes.textContent = '';
+    for (const st of [32, 16, 8, 4, 2, 1]) {
+      const al = part(st * k, 23, 40);
+      if (!al) continue;
+      for (let v = Math.ceil((y0 - bot - 8) / k / st) * st; y0 - k * v > top - 8; v += st) {
+        if (st < 32 && v % (2 * st) === 0) continue;       // a coarser step draws this tick
+        const y = y0 - k * v, o = al * (1 - Math.min(1, Math.max(0, top - y, y - bot) / 8));
+        if (v) line(axes, X0, y, END, y, {stroke: C.rule, 'stroke-width': 1, opacity: o});
+        line(axes, X0 - 5, y, X0, y, {stroke: C.ink2, opacity: o});
+        txt(axes, X0 - 9, y + 5, String(v).replace('-', '−'), 'tick', {'text-anchor': 'end', opacity: o});
+      }
+    }
+    txt(axes, X0 - 9, top - 17, 'µA', 'tick', {'text-anchor': 'end'});
+    line(axes, X0, top, X0, bot, {stroke: C.ink2});
+    line(axes, X0, y0, END, y0, {stroke: C.ink2});
+
+    // the band from -1 to 2 uA, which pulses first and then grows into the whole graph, and the magnifier at its end
+    const yt = y0 - k * A2.ticks[A2.ticks.length - 1], yb = y0 - k * A2.ticks[0];
+    fill.setAttribute('y', yt);
+    fill.setAttribute('height', yb - yt);
+    glow.forEach(pair => pair.forEach((e, i) => { e.setAttribute('y1', i ? yb : yt); e.setAttribute('y2', i ? yb : yt); }));
+    fade(band, ease(part(p, 0, .06)) * (1 - ease(part(p, .5, .6))) * (p < .14 ? .55 + .45 * Math.sin(2.5 * Math.PI * part(p, 0, .14)) ** 2 : 1));
+    const pop = part(p, .02, .12) - 1;
+    mag.setAttribute('transform', `translate(${END + 22} ${(yt + yb) / 2}) scale(${(1 + 2.7 * pop ** 3 + 1.7 * pop ** 2) * (1 + .35 * z)})`);   // it overshoots as it appears, and it grows with the zoom
+    fade(mag, ease(part(p, .02, .08)) * (1 - ease(part(p, .5, .58))));
+
+    // the names of the static zoom fade, and its label of what is left rides on the bar until the tick of the conversion takes over
+    fade(a.marks, 1 - ease(part(p, .02, .14)));
+    left.setAttribute('x', lx + dx);
+    left.setAttribute('y', ly + y0 - A1.y - LEFT * (k - A1.px));
+    fade(a.left, 1 - ease(part(p, .62, .74)));
+    fade(b.tail, ease(part(p, .72, .82)));
+    // the picture of the reset state appears over the one of the static zoom, which then fades, so the parts that
+    // both share keep their full strength. The paths of the currents and the readouts change with them
+    const on = ease(part(p, .58, .66)), off = 1 - ease(part(p, .66, .88)), t = ease(part(p, .58, .88));
+    mix({[NAME.search]: off, [NAME.reset]: on});
+    fade(ua, 1 - t);
+    fade(ub, t);
+    fade(a.cir, off);
+    fade(b.cir, on);
+    // D_ZOOM and the caption Static Zoom fade before D_OUT and Fine Conversion appear in their places
+    for (const e of [aBits, aCap]) fade(e, 1 - ease(part(p, .58, .68)));
+    for (const e of [bBits, bCap]) fade(e, ease(part(p, .7, .8)));
+    fade(bRst, ease(part(p, .58, .68)));
+    fade(b.volt, ease(part(p, .58, .78)));
+    for (const e of [b.heads, b.vdot]) fade(e, ease(part(p, .93, 1)));
+  };
+  return animate(2800, frame, () => still(back ? SZ : SZ + 1), back);
+}
+
+/* The buttons step through the clocks 0 to 20, and Play shows one every 700 ms. A step between the two phases plays
+   the zoom-in, forward or backward, and every other step is drawn at once. The hash #zoom-7 opens clock 7, and
+   #zoom-10@0.45 holds the zoom-in at p = 0.45. */
+stepper(fig, SZ + 1 + N, 700, (clock, from) => Math.min(from, clock) === SZ && Math.max(from, clock) === SZ + 1 ? zoom(clock < from) : still(clock));
+</script>
+</body>
+</html>

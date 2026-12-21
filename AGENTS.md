@@ -242,16 +242,18 @@ HTML page where a left and a right button step through time.
 buttons. Use this pattern when the user asks for a step-by-step or temporal explanation of a
 circuit on a page.
 
-| Page                | What it shows |
-|---------------------|---------------|
-| `single_slope.html` | Two states, with the open reset switch in grey, and a zoom-in figure of the block Counter |
-| `dual_slope.html`   | Three states, with the branch that rests in grey |
-| `triple_slope.html` | Four states over four conversions, with the parts that rest in grey, and a chart that keeps the result of every conversion |
+| Page                    | What it shows |
+|-------------------------|---------------|
+| `single_slope.html`     | Two states, with the open reset switch in grey, and a zoom-in figure of the block Counter |
+| `dual_slope.html`       | Three states, with the branch that rests in grey |
+| `triple_slope.html`     | Four states over four conversions, with the parts that rest in grey, and a chart that keeps the result of every conversion |
+| `zoom_incremental.html` | Three states in two phases, with a graph that has a y-axis, a Current Arrow for every current that it plots, and a transition between the two phases that zooms the y-axis in. The reference for a graph, for current arrows and for a transition |
 
 - The pages share two files. `steps.css` holds the look of a page and its colour code.
   `steps.js` holds the same colours, the helpers that draw on the SVG, `pictures()`, which
   shows the states and the layers under and over them, `yaxis()`, which draws the axes of a
-  graph, and `stepper()`, which runs the buttons. A page holds only its own figure: the place of the circuit, the waveforms and a
+  graph, `animate()`, which plays a transition between two steps, and `stepper()`, which runs
+  the buttons. A page holds only its own figure: the place of the circuit, the waveforms and a
   function `draw(step)`. Start a new page from the closest reference, and change the two
   shared files only for something that every page needs.
 - One schematic per state of the circuit. The states differ only in the symbols that a phase
